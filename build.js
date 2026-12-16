@@ -79,6 +79,7 @@ function render(cat, ds) {
     `<h2 id="add-a-tool">Add a tool</h2>${ds.callout('note', howTo)}`,
   ].join('\n');
   return ds.page({
+    tool: 'editor', tag: 'HM Games', chips: [`${tools.length} tool${tools.length === 1 ? '' : 's'}`],
     title: cat.title || 'HM Level Design Tools',
     eyebrow: 'HM Games',
     lede: cat.lede || '',

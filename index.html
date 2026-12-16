@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HM Level Design Tools</title>
+<meta name="report-ds" content="1d8f0c3004">
+<meta name="generator" content="report-ds">
+<title>Level editor - HM Level Design Tools</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23547617%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%2213.5%22%20y%3D%223%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2213.5%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M14%2021l.8-3.2%204.6-4.6%202.4%202.4-4.6%204.6z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><meta name="views-ds" content="vds 1.1.0; editor repo">
 <script>(function(){var t='light';try{var q=new URLSearchParams(location.search).get('theme');var s=localStorage.getItem('report-ds-theme');t=(q==='dark'||q==='light')?q:((s==='dark'||s==='light')?s:'light');}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,59 +15,103 @@
    Series colours were validated with the dataviz validate_palette.js (both modes); re-run it before changing one. */
 :root,[data-theme="light"]{
   color-scheme:light;
-  --paper:#FAF9F5;--surface:#FFFFFF;--ink:#141413;--ink-2:#3D3D3A;--muted:#73726C;--line:#E8E6DC;--grid:#EFEDE6;--axis:#C9C6BA;
+  --paper:#FAF9F5;--surface:#FFFFFF;--ink:#141413;--ink-2:#3D3D3A;--muted:#66655F;--line:#E8E6DC;--grid:#EFEDE6;--axis:#C9C6BA;
   --accent:#D97757;--crit:#B53333;--crit-bg:#FBEFEC;--warn:#C98A12;--warn-ink:#1A1712;--good:#3F7D3A;--ok-bg:#EDEBE3;--warn-bg:#FBF0D6;--good-bg:#E8F1E4;--q-ink:#FFFFFF;
+  /* Text shades (2026-10-15): small text in warning or accent colour, text on a red fill, text on the warning tint, and
+     text on the fourth heat step, each at 4.5:1 or better on its own background in its own mode. */
+  --warn-text:#9A6700;--accent-text:#B4572F;--on-crit:#FFFFFF;--warn-bg-ink:#1A1712;--q4-ink:#141413;
   --s1:#2F74C0;--s2:#D2693F;--s3:#0A9488;--s4:#B0801A;--s5:#9A4F8F;--s6:#6E8B3D;
   --q0:#F6E2D8;--q1:#F1C9B6;--q2:#EDB095;--q3:#E28B66;--q4:#CF6A40;--q5:#AA4F2A;--q6:#7C3818;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:"JetBrains Mono",Consolas,"Cascadia Mono",monospace;
-  --fs-title:32px;--fs-section:22px;--fs-sub:16px;--fs-body:16px;--fs-table:13px;--fs-caption:12px;
+  --fs-title:32px;--fs-section:22px;--fs-lede:18px;--fs-serif:17px;--fs-sub:16px;--fs-body:16px;--fs-ui:14px;--fs-table:13px;--fs-caption:12.5px;--fs-xs:11px;
+  --bar-offset:60px;
   --sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--sp6:32px;--sp7:48px;
   --r-card:12px;--r-sm:6px;--r-pill:999px;--content:1680px;
+  /* Reading column (2026-10-14): prose at --measure, figures, tiles and tables at --media, grids of figures at --wide. */
+  --measure:640px;--media:960px;--wide:1280px;--frame:#F0EEE6;
+  /* Margin layout (2026-10-15): the sheet is the text column, a gutter and a margin column; wide blocks take the sheet.
+     The side menu is a compact column pinned to the left edge. */
+  --gutter:40px;--margin:272px;--sheet:calc(var(--measure) + var(--gutter) + var(--margin));--rail:200px;
+  --verdict:clamp(26px,3.2vw + 12px,38px);--cue-fade:24px;--cue-shade:10px;--edge:color-mix(in srgb,var(--ink) 16%,transparent);
+  --ease-out:cubic-bezier(.25,1,.5,1);--t-fast:.15s;--t-reveal:.45s;
 }
 [data-theme="dark"]{
   color-scheme:dark;
   --paper:#1F1E1D;--surface:#262624;--ink:#F5F4EE;--ink-2:#D6D4CB;--muted:#A3A199;--line:#3A3936;--grid:#302F2C;--axis:#57554F;
   --accent:#E0876A;--crit:#E5655B;--crit-bg:#3A2522;--warn:#E0A73A;--warn-ink:#1A1712;--good:#7FB069;--ok-bg:#34332F;--warn-bg:#3A301C;--good-bg:#233023;--q-ink:#1A1712;
+  --warn-text:#E0A73A;--accent-text:#E0876A;--on-crit:#1A1712;--warn-bg-ink:#F0C674;--q4-ink:#1A1712;
   --s1:#4F8FD6;--s2:#D8744B;--s3:#1FA196;--s4:#B88A26;--s5:#B36FA8;--s6:#82A04F;
-  --q0:#33291F;--q1:#4F3325;--q2:#6E3F28;--q3:#95502D;--q4:#C0683A;--q5:#E08D60;--q6:#F4BC9E;
+  --frame:#2B2A28;
+  --q0:#33291F;--q1:#4F3325;--q2:#6E3F28;--q3:#95502D;--q4:#C8703F;--q5:#E08D60;--q6:#F4BC9E;
 }
 
 /* report-ds layout. Components follow below the layout block. */
 *{box-sizing:border-box}
 html{background:var(--paper)}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--fs-body)/1.65 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--fs-body)/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+/* Tabular figures only where numbers stack in columns: in Inter they also widen the hyphen ("Warm - up"). */
+.ds-table,.ds-kpi-value,.ds-delta,.ds-chart,.ds-strip,.ds-chips,.ds-diff-n,.ds-diff-body{font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:2px}
 a:hover{color:var(--accent)}
-.ds-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--sp4);padding:10px var(--sp4);background:var(--paper);border-bottom:1px solid var(--line)}
-.ds-bar-title{font:600 14px/1.2 var(--sans);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34ch;flex:none}
-.ds-bar-links{display:flex;gap:var(--sp4);overflow-x:auto;font-size:13px;color:var(--muted);scrollbar-width:none;min-width:0}
-.ds-bar-links a{text-decoration:none;white-space:nowrap}
-.ds-bar-links a.on,.ds-rail a.on{color:var(--ink)}
-.ds-menu{display:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r-sm);padding:4px 9px;font-size:15px;cursor:pointer}
-.ds-theme{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;background:var(--surface);flex:none}
-.ds-theme button{border:0;background:none;font:500 12px/1 var(--sans);color:var(--muted);padding:6px 11px;border-radius:var(--r-pill);cursor:pointer}
-.ds-theme button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.ds-wrap{max-width:var(--content);margin:0 auto;padding:0 var(--sp6)}
-.has-rail .ds-wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--sp6)}
-.ds-rail{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;padding:var(--sp6) 0;font-size:13px;line-height:1.45}
-.ds-rail a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+/* The top bar is the shared tool bar (05-tools/lib/tool-bar, 2026-11-27); its CSS follows this file. */
+.ds-rail a.on{color:var(--ink)}
+html,body{overflow-x:clip}
+.ds-wrap{max-width:var(--content);margin:0 auto;padding:0 var(--sp4)}
+/* Side menu (2026-10-15): a compact column pinned to the left edge, one line per entry (the full heading on hover);
+   the sheet is centred beside it, and on the whole window where an empty column the menu's width fits on the right. */
+.has-rail .ds-wrap{max-width:none;display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:var(--sp6)}
+@media (min-width:87rem){.has-rail .ds-wrap{grid-template-columns:var(--rail) minmax(0,1fr) var(--rail)}}
+.ds-rail{position:sticky;top:52px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;padding:var(--sp5) 0;font-size:var(--fs-caption);line-height:1.3}
+.ds-rail a{display:block;padding:4px 0 4px var(--sp2);border-left:1px solid var(--line);color:var(--muted);text-decoration:none;overflow-wrap:anywhere}
+.ds-rail a:hover{color:var(--ink)}
 .ds-rail a.on{border-left-color:var(--accent)}
-.ds-rail h2{font:600 11px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:var(--sp4) 0 var(--sp1)}
-/* Fluid: the page grows with the window up to --content with equal side margins; text, key numbers, figures and
-   tables share the same edges (owner, 2026-09-23). */
-.ds-main{min-width:0;width:100%;padding:var(--sp6) 0 var(--sp7)}
+.ds-rail h2{font:600 var(--fs-xs)/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:var(--sp4) 0 var(--sp1)}
+/* Margin layout (owner, 2026-10-15; replaces the 2026-10-14 centred reading column). The sheet is centred: a text
+   column (--measure) with a margin column (--margin) beside it. Every block starts at the text column's left edge.
+   ds.js sorts the blocks: notes, the first key numbers and small tables go to the margin (.ds-side), blocks that need
+   the room take the whole sheet (.ds-wide), everything else stays in the text column. One column on phones. */
+.ds-main{min-width:0;width:100%;max-width:var(--sheet);margin:0 auto;padding:var(--sp6) 0 var(--sp7);counter-reset:ds-fig ds-tbl}
+.ds-main>:is(.ds-head,.ds-foot),:is(.ds-main,.ds-main>article,.ds-main>section,.ds-prose,.ds-fold)>:not(article,section){max-width:var(--measure);margin-left:0;margin-right:0}
+:is(.ds-main,.ds-main>article,.ds-main>section,.ds-prose,.ds-fold)>:is(.ds-wide,.wide,.ds-illus:not(.ds-art),.ds-grid,.ds-diff,.ds-strip,.ds-panel,.ds-footnotes){max-width:100%;clear:both}
+:is(.ds-main,.ds-main>article,.ds-main>section,.ds-prose,.ds-fold)>:is(h2,h3){clear:both}
+.ds-tablefig>.ds-scroll{min-width:0}
+.ds-tbl-cap{contain:inline-size}
+/* Optional serif prose (frontmatter "prose: serif"): paragraphs and lists only; tables, tiles and captions stay sans. */
+.ds-serif .ds-main :where(p,li,blockquote,dd){font-family:var(--serif);font-size:var(--fs-serif);line-height:1.62}
 .ds-head{margin:0 0 var(--sp6)}
-.ds-eyebrow{font:500 11px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--sp2)}
+.ds-eyebrow{font:500 var(--fs-xs)/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--sp2)}
+.ds-pages{display:flex;gap:var(--sp4);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:0 0 var(--sp5);font:500 var(--fs-ui)/1.4 var(--sans)}
+.ds-pages a{padding:var(--sp2) 0;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);text-decoration:none;white-space:nowrap}
+.ds-pages a:hover{color:var(--ink)}
+.ds-pages a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
 h1{font:600 var(--fs-title)/1.15 var(--serif);letter-spacing:-.01em;margin:0 0 var(--sp3);color:var(--ink)}
-.ds-lede{font-size:18px;line-height:1.55;color:var(--ink-2);margin:0 0 var(--sp3)}
+.ds-lede{font-size:var(--fs-lede);line-height:1.55;color:var(--ink-2);margin:0 0 var(--sp3)}
 .ds-meta{font-size:var(--fs-caption);color:var(--muted);margin:0}
-.ds-main h2{font:600 var(--fs-section)/1.25 var(--serif);color:var(--ink);margin:var(--sp7) 0 var(--sp3);scroll-margin-top:72px}
-.ds-main h3{font:600 var(--fs-sub)/1.35 var(--sans);color:var(--ink);margin:var(--sp5) 0 var(--sp2);scroll-margin-top:72px}
+.ds-main h2{font:600 var(--fs-section)/1.25 var(--serif);color:var(--ink);margin:var(--sp7) 0 var(--sp4);padding-top:var(--sp4);border-top:1px solid var(--line);scroll-margin-top:var(--bar-offset)}
+:is(.ds-main,.ds-main>article,.ds-main>section)>h2{max-width:100%}
+/* Verdict first: on a report whose opening states a verdict over its key numbers (ds.js marks it), the title steps
+   back to a small line and the verdict leads in large serif. */
+.has-verdict .ds-head{margin-bottom:var(--sp4)}
+.has-verdict .ds-head h1{font:600 var(--fs-sub)/1.35 var(--sans);color:var(--ink-2);letter-spacing:0;margin:0}
+.has-verdict .ds-head .ds-lede{display:none}
+.ds-main h2.ds-verdict{font:400 var(--verdict)/1.16 var(--serif);margin:var(--sp2) 0 var(--sp4);padding:0;border:0;max-width:var(--measure)}
+.ds-verdict+p>strong:only-child{font-weight:500;color:var(--ink-2)}
+.ds-main h3{font:600 var(--fs-sub)/1.35 var(--sans);color:var(--ink);margin:var(--sp5) 0 var(--sp2);scroll-margin-top:var(--bar-offset)}
+.ds-serif .ds-main h3{font-size:var(--fs-lede)}
+.ds-main h4{font:600 var(--fs-ui)/1.4 var(--sans);color:var(--ink);margin:var(--sp4) 0 var(--sp1)}
+.ds-main h5{font:600 var(--fs-xs)/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:var(--sp4) 0 var(--sp1)}
+h1,h2,h3,h4{text-wrap:balance}
+.ds-main :where(p,li){text-wrap:pretty}
 .ds-main li{margin:.25em 0}
-code{font-family:var(--mono);font-size:.88em;background:var(--ok-bg);padding:.1em .35em;border-radius:4px}
-pre{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--sp3) var(--sp4);overflow-x:auto;font-size:13px}
+code{font-family:var(--mono);font-size:.86em;background:var(--ok-bg);padding:.05em .25em;border-radius:4px}
+/* Evidence labels (proven / inferred / assumed), joined to the word before by a no-break space. */
+.ds-ev{display:inline-block;font:600 var(--fs-xs)/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 6px 2px;vertical-align:1px;white-space:nowrap}
+.ds-ev.proven{color:var(--good);border-color:color-mix(in srgb,var(--good) 35%,transparent)}
+.ds-ev.inferred{color:var(--warn-text);border-color:var(--warn);border-style:dashed}
+.ds-ev.assumed{border-style:dotted}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--sp3) var(--sp4);overflow-x:auto;font-size:var(--fs-table)}
 pre code{background:none;padding:0}
 blockquote{margin:var(--sp4) 0;padding:0 var(--sp4);border-left:3px solid var(--line);color:var(--ink-2)}
 hr{border:0;border-top:1px solid var(--line);margin:var(--sp6) 0}
@@ -72,150 +119,377 @@ img{max-width:100%}
 article{border-bottom:1px solid var(--line);padding:0 0 var(--sp5);margin:0 0 var(--sp5)}
 article:last-of-type{border-bottom:0}
 .ds-foot{margin-top:var(--sp7);padding-top:var(--sp4);border-top:1px solid var(--line);font-size:var(--fs-caption);color:var(--muted)}
-@media (max-width:1100px){.has-rail .ds-wrap{display:block}.ds-rail{display:none}}
+.ds-foot:empty{display:none}
+/* The sections live in the side rail, never in the tool bar (owner, 2026-11-27): the bar keeps its functions; a rail
+   link wraps to show its whole heading. Below 62rem the rail folds into the bar's menu button. */
+.has-rail .brainbar .brainbar-links{display:none}
+@media (max-width:61.99rem){
+  .has-rail .ds-wrap{display:block}.ds-rail{display:none}
+  .has-rail .brainbar .brainbar-menu{display:inline-grid}
+  .has-rail .brainbar.open{flex-wrap:wrap}
+  .has-rail .brainbar.open .brainbar-links{display:flex;flex-direction:column;gap:2px;width:100%;order:9;padding:4px 0 10px;max-width:none}
+  .has-rail .brainbar.open .brainbar-links a{max-width:none;white-space:normal;padding:8px 0;box-shadow:none}
+}
+/* From 62rem the margin column opens: marked blocks float beside the text, captions hang beside their table or chart. */
+@media (min-width:62rem){
+  :is(.ds-main,.ds-main>article,.ds-main>section,.ds-prose,.ds-fold)>.ds-side{float:right;clear:right;width:var(--margin);margin:var(--sp1) 0 var(--sp5)}
+  :is(.ds-main,.ds-main>article,.ds-main>section,.ds-prose,.ds-fold)>.ds-hang{position:relative;width:var(--measure)}
+  .ds-tablefig.ds-hang>.ds-scroll{width:fit-content;max-width:100%}
+  .ds-hang>:is(.ds-tbl-cap,.ds-fig-cap){position:absolute;top:0;left:calc(100% + var(--gutter));width:var(--margin);margin:0;padding-top:var(--sp2);border-top:1px solid var(--line)}
+  .ds-kpis.ds-side{display:block;margin-top:var(--sp2);border-bottom:0;padding:0}
+  .ds-kpis.ds-side .ds-kpi{padding:var(--sp2) 0 var(--sp3);border-bottom:1px solid var(--line);box-shadow:none}
+  .ds-kpis.ds-side .ds-kpi-value{font-size:calc(var(--fs-title) - var(--sp1))}
+}
 @media (max-width:720px){
   .ds-wrap{padding:0 var(--sp4)}
-  .ds-bar{flex-wrap:wrap}
-  .ds-bar-links{display:none}
-  .ds-menu{display:inline-block}
-  .ds-bar.open .ds-bar-links{display:flex;flex-direction:column;gap:var(--sp2);width:100%;order:9;padding:var(--sp2) 0}
   h1{font-size:26px}
   .ds-main{padding-top:var(--sp5)}
 }
 /* ---- components ---- */
-.ds-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp3);margin:var(--sp4) 0 var(--sp5)}
-.ds-kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--sp3) var(--sp4) var(--sp2);min-width:0}
+/* --cols (set by kpis()) tiles per row while each stays 130 px or wider; a narrower container wraps them. */
+/* Austere tiles (2026-10-15): no boxes. A hairline left of each tile (the first starts at the text edge), a stronger
+   rule on top; tone lives in the figure only. Two per row on phones; a last odd tile spans the row. */
+.ds-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(130px,calc(100% / var(--cols,4) - 1px)),1fr));gap:var(--sp2) 0;border-top:1px solid var(--ink-2);border-bottom:1px solid var(--line);padding:0 0 var(--sp2);margin:var(--sp4) 0 var(--sp5)}
+.ds-kpi{padding:var(--sp3) var(--sp4) var(--sp1);min-width:0;container-type:inline-size;box-shadow:inset 1px 0 0 var(--line)}
+.ds-kpi:first-child{padding-left:0;box-shadow:none}
+@media (max-width:40rem){.ds-kpis:not(.ds-side){grid-template-columns:repeat(2,minmax(0,1fr))}.ds-kpis:not(.ds-side) .ds-kpi:last-child:nth-child(odd){grid-column:1/-1}}
 .ds-kpi-label{font-size:var(--fs-caption);color:var(--muted)}
-.ds-kpi-value{font:600 30px/1.1 var(--serif);color:var(--ink);margin:4px 0 2px}
-.ds-kpi.alert{background:var(--crit-bg);border-color:var(--crit)}
+/* The big number shrinks with its tile (18 % of the tile width, 20 to 30 px), so five tiles fit one row unwrapped. */
+.ds-kpi-value{font:400 clamp(20px,18cqi,30px)/1.1 var(--serif);color:var(--ink);margin:4px 0 2px}
 .ds-kpi.alert .ds-kpi-value{color:var(--crit)}
 .ds-spark{height:40px;margin-top:4px}
-.ds-delta{font:600 12px/1.3 var(--sans)}
-.ds-delta.good{color:var(--good)}.ds-delta.bad{color:var(--crit)}.ds-delta.flat{color:var(--muted)}
+.ds-delta{font:600 var(--fs-caption)/1.3 var(--sans)}
+.ds-delta.good{color:var(--good)}.ds-delta.bad{color:var(--crit)}.ds-delta.flat{color:var(--muted)}.ds-delta.note{font-weight:500;color:var(--muted)}
 .ds-mark{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink);font-weight:600;padding:0 .25em;border-radius:var(--r-sm)}
-.ds-mark.good{background:var(--good-bg);color:var(--good)}.ds-mark.bad{background:var(--crit-bg);color:var(--crit)}.ds-mark.warn{background:var(--warn-bg);color:var(--warn-ink)}.ds-mark.crit{background:var(--crit);color:#fff}
-.ds-callout{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:var(--sp3) var(--sp4);margin:var(--sp4) 0;color:var(--ink-2)}
-.ds-callout.critical{border-left-color:var(--crit)}.ds-callout.good{border-left-color:var(--good)}.ds-callout.caution{border-left-color:var(--warn)}
-.ds-callout-label{display:block;font:600 11px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
-.ds-callout.critical .ds-callout-label{color:var(--crit)}.ds-callout.good .ds-callout-label{color:var(--good)}
+.ds-mark.good{background:var(--good-bg);color:var(--good)}.ds-mark.bad{background:var(--crit-bg);color:var(--crit)}.ds-mark.warn{background:var(--warn-bg);color:var(--warn-bg-ink)}.ds-mark.crit{background:var(--crit);color:var(--on-crit)}
+/* Notes (callouts) and margin notes: small type under a hairline, the kind as a word in its tone. No box, no stripe. */
+.ds-callout,.ds-side:not(.ds-kpis):not(.ds-tablefig):not(.ds-scroll):not(.ds-figure),.ds-inline{font-size:var(--fs-ui);line-height:1.5;color:var(--ink-2);margin:var(--sp4) 0;padding:var(--sp2) 0 0;border-top:1px solid var(--line)}
+p.ds-side,p.ds-inline{color:var(--muted)}
+p.ds-under{font-size:var(--fs-caption);line-height:1.5;color:var(--muted);margin-top:calc(-1 * var(--sp3))}
+.ds-callout-label{display:block;font:600 var(--fs-xs)/1.4 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.ds-callout.critical .ds-callout-label{color:var(--crit)}.ds-callout.good .ds-callout-label{color:var(--good)}.ds-callout.caution .ds-callout-label{color:var(--warn-text)}
 .ds-callout > p:first-of-type{margin-top:0}.ds-callout > :last-child{margin-bottom:0}
 .ds-callout strong{color:var(--ink)}
 .ds-chips{display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp2) 0}
-.ds-chip{display:inline-flex;align-items:center;gap:5px;font:600 11px/1 var(--sans);padding:5px 9px;border-radius:var(--r-pill);background:var(--ok-bg);color:var(--ink-2);white-space:nowrap}
-.ds-chip.REWORK{background:var(--crit);color:#fff}.ds-chip.WATCH{background:var(--warn);color:var(--warn-ink)}
+.ds-chip{display:inline-flex;align-items:center;gap:5px;font:600 var(--fs-xs)/1 var(--sans);padding:5px 9px;border-radius:var(--r-pill);background:var(--ok-bg);color:var(--ink-2);white-space:nowrap}
+.ds-chip.REWORK{background:var(--crit);color:var(--on-crit)}.ds-chip.WATCH{background:var(--warn);color:var(--warn-ink)}
 .ds-chip.PENDING{background:repeating-linear-gradient(45deg,var(--ok-bg) 0 3px,var(--surface) 3px 6px);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
 .ds-strip{display:grid;grid-template-columns:2.6em repeat(50,minmax(0,1fr));gap:2px;margin:var(--sp2) 0}
-.ds-strip b{font:400 10.5px/1 var(--sans);color:var(--muted);align-self:center;text-align:right;padding-right:5px}
+.ds-strip b{font:400 var(--fs-xs)/1 var(--sans);color:var(--muted);align-self:center;text-align:right;padding-right:5px}
 .ds-strip i{aspect-ratio:1;border-radius:2px;background:var(--ok-bg)}
 .ds-strip i.REWORK{background:var(--crit)}.ds-strip i.WATCH{background:var(--warn)}
 .ds-strip i.PENDING{background:repeating-linear-gradient(45deg,var(--muted) 0 2px,var(--surface) 2px 4px)}
 .ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:var(--sp3);margin:var(--sp3) 0}
-.ds-panel,.ds-figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--sp3) var(--sp4) var(--sp2);margin:var(--sp3) 0;min-width:0}
+.ds-panel{border-top:1px solid var(--line);padding:var(--sp3) 0 var(--sp2);margin:var(--sp3) 0;min-width:0}
+/* A figure (2026-10-15, austere): a hairline above, title and subtitle, the plot on the page itself, the numbered
+   caption underneath (or beside it in the margin). Charts size themselves to the element's clientWidth. */
+.ds-figure{margin:var(--sp5) 0;min-width:0}
+.ds-fig-card{padding:var(--sp3) 0 0;border-top:1px solid var(--line)}
+.ds-fig-card .ds-chart,.ds-fig-card .ds-illus-body{margin-top:var(--sp3)}
+.ds-figure:has(.ds-fig-cap){counter-increment:ds-fig}
+.ds-figure .ds-fig-cap::before{content:"Figure " counter(ds-fig) ". ";font-weight:600;color:var(--ink-2)}
 .ds-grid > .ds-panel,.ds-grid > .ds-figure{margin:0}
 .ds-panel.wide,.ds-figure.wide{grid-column:1/-1}
 .ds-fig-head{display:flex;align-items:baseline;gap:var(--sp2)}
-.ds-fig-head h4{margin:0;font:600 14px/1.35 var(--sans);color:var(--ink)}
+.ds-fig-head h4{margin:0;font:600 var(--fs-ui)/1.35 var(--sans);color:var(--ink)}
 .ds-icon{width:40px;height:40px;flex:0 0 auto;border-radius:22%;object-fit:cover;vertical-align:middle;box-shadow:0 0 0 1px var(--line)}
 .ds-icon.sm{width:24px;height:24px;border-radius:24%}
 .ds-fig-head .ds-icon{align-self:center}
 h2 .ds-icon,h3 .ds-icon{margin-right:var(--sp2);vertical-align:-0.2em}
-.ds-fig-tbl{margin-left:auto;border:1px solid var(--line);background:none;color:var(--muted);font:500 11px/1 var(--sans);border-radius:var(--r-pill);padding:4px 8px;cursor:pointer}
+.ds-fig-tbl{margin-left:auto;border:1px solid var(--line);background:none;color:var(--muted);font:500 var(--fs-xs)/1 var(--sans);border-radius:var(--r-pill);padding:6px 10px;cursor:pointer}
 .ds-fig-tbl[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .ds-fig-sub{margin:2px 0 var(--sp2);font-size:var(--fs-caption);color:var(--muted)}
-.ds-fig-cap{margin:var(--sp2) 0 0;font-size:11px;color:var(--muted)}
+.ds-fig-cap,.ds-tbl-cap{margin:var(--sp2) 2px 0;font:400 var(--fs-caption)/1.5 var(--sans);color:var(--muted)}
+.ds-tablefig{margin:var(--sp4) 0;counter-increment:ds-tbl}
+.ds-tablefig .ds-scroll{margin:0}
+.ds-tbl-cap::before{content:"Table " counter(ds-tbl) ". ";font-weight:600;color:var(--ink-2)}
 .ds-illus-body{overflow-x:auto}
+/* Scroll cue: a soft shade on the edge that hides more of a wide table or diagram; it fades out at either end. */
+.ds-scroll,.ds-illus-body{background:linear-gradient(to right,var(--paper) 40%,transparent) left/var(--cue-fade) 100% no-repeat local,linear-gradient(to left,var(--paper) 40%,transparent) right/var(--cue-fade) 100% no-repeat local,linear-gradient(to right,var(--edge),transparent) left/var(--cue-shade) 100% no-repeat scroll,linear-gradient(to left,var(--edge),transparent) right/var(--cue-shade) 100% no-repeat scroll}
 .ds-illus-body svg{display:block;width:100%;height:auto;min-width:560px}
 .ds-art .ds-illus-body img{display:block;max-width:100%;height:auto;margin:0 auto}
 .ds-chart svg{display:block;overflow:visible}
 .ds-chart figure{margin:0}
-.ds-chart [class*="-swatches"]{font:12px var(--sans);color:var(--ink-2)}
+.ds-chart [class*="-swatches"]{font:var(--fs-caption) var(--sans);color:var(--ink-2)}
 .ds-chart-note{padding:var(--sp4);font-size:var(--fs-caption);color:var(--muted);background:var(--ok-bg);border-radius:var(--r-sm)}
-.ds-scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);margin:var(--sp3) 0}
-.ds-table{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-table);line-height:1.4}
-.ds-table th,.ds-table td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.ds-table th{position:sticky;top:0;z-index:1;background:var(--surface);font-weight:600;color:var(--ink);white-space:nowrap}
+/* Tables (2026-10-15): no box and no scroll inside the page. A table is as tall as it is (a long one folds after 20
+   rows behind "Show all"), so only the page scrolls up and down; a wide table scrolls sideways in its own frame. */
+.ds-scroll{overflow-x:auto;margin:var(--sp3) 0;max-width:100%}
+.ds-table{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-table);line-height:1.45}
+.ds-table th,.ds-table td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ds-table tbody tr:last-child td{border-bottom:0}
+.ds-table th{position:sticky;top:0;z-index:1;background:var(--paper);font-weight:500;font-size:var(--fs-caption);color:var(--muted);white-space:nowrap;border-bottom-color:var(--ink-2)}
+/* A table of more than 12 rows opens on its first 10 (ds.js adds .ds-short and a Show all button); print shows all. */
+.ds-scroll.ds-short tbody tr:nth-child(n+13 of :not(.ds-detail-row)),.ds-scroll.ds-short tbody tr:nth-child(n+13 of :not(.ds-detail-row))+tr.ds-detail-row{display:none}
+.ds-more{display:block;margin:var(--sp2) 0 var(--sp4);border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:var(--r-pill);padding:6px 14px;font:500 var(--fs-caption)/1 var(--sans);cursor:pointer}
+.ds-tablefig .ds-more{margin-top:var(--sp2)}
 .ds-table td.n,.ds-table th.n{text-align:right;white-space:nowrap}
-.ds-table tbody tr:hover{outline:1px solid var(--axis);outline-offset:-1px}
+.ds-table td.c,.ds-table th.c{text-align:center}
+.ds-table td.nil{color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.ds-table tbody tr{transition:background-color var(--t-fast) var(--ease-out)}.ds-table tbody tr:hover{background-color:var(--grid)}}
 .ds-table[data-sort] th{cursor:pointer}
+/* Row details (2026-10-28): a row that opens a panel shows a chevron in its first cell; the panel spans the row. */
+.ds-table tr.ds-has-detail{cursor:pointer}
+.ds-table tr.ds-has-detail>td:first-child::before{content:"▸";display:inline-block;width:1em;margin-right:4px;color:var(--muted);text-align:left}
+.ds-table tr.ds-has-detail[aria-expanded="true"]>td:first-child::before{content:"▾";color:var(--ink)}
+.ds-table tr.ds-has-detail:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ds-table tr.ds-has-detail[aria-expanded="true"]>td{border-bottom-color:transparent;background-color:var(--grid)}
+.ds-table tr.ds-detail-row>td{background:var(--grid);padding:var(--sp2) var(--sp4) var(--sp4);white-space:normal;text-align:left}
+.ds-table tr.ds-detail-row:hover{background:none}
+.ds-detail{position:sticky;left:0;max-width:min(960px,calc(100vw - 48px));font-size:var(--fs-ui);line-height:1.5;color:var(--ink-2)}
+.ds-main .ds-detail h5,.ds-detail h5{margin:0 0 var(--sp1);font:600 var(--fs-ui)/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+.ds-detail .ds-detail-stats{margin:0 0 var(--sp2);color:var(--muted)}
+.ds-detail .ds-figure{margin:0}
+.ds-detail .ds-fig-card{background:var(--paper)}
+.ds-detail .ds-fig-tbl,.ds-detail .ds-fig-x{display:none}
+/* A row of panel charts side by side (the wider first, a pie second); a hidden chart leaves the row to the other. */
+.ds-detail-pair{display:flex;flex-wrap:wrap;gap:var(--sp2) var(--sp5);align-items:flex-start;border-top:1px solid var(--line);padding-top:var(--sp2);margin-top:var(--sp2)}
+.ds-detail-pair>.ds-figure{flex:3 1 340px;min-width:0}
+.ds-detail-pair>.ds-figure+.ds-figure{flex:2 1 260px}
+.ds-detail-pair:not(:has(>.ds-figure:not([hidden]))){display:none}
 .ds-table th[aria-sort="ascending"]::after{content:" ▲";color:var(--muted)}
 .ds-table th[aria-sort="descending"]::after{content:" ▼";color:var(--muted)}
-.ds-table.freeze th:first-child,.ds-table.freeze td:first-child{position:sticky;left:0;background:var(--surface);z-index:2}
+.ds-table.freeze th:first-child,.ds-table.freeze td:first-child{position:sticky;left:0;background:var(--paper);z-index:2;box-shadow:1px 0 0 var(--line)}
 .ds-table.freeze th:first-child{z-index:3}
 .ds-table.freeze td{white-space:nowrap}
 /* ---- table highlighting: rows by flag, cells by rubric thresholds, money by heat scale ---- */
-.ds-table tr.row-REWORK td{background-color:var(--crit-bg)}
-.ds-table tr.row-REWORK td:first-child{box-shadow:inset 3px 0 0 var(--crit)}
+/* Quiet by default (2026-10-14): only {crit} fills a cell. good and bad colour the text, warn underlines it, and a
+   REWORK row keeps its red edge without tinting the whole row. Pair colour with ▲ ▼ or a word. */
+.ds-table tr.row-REWORK td:first-child{box-shadow:inset 3px 0 0 var(--crit);color:var(--crit);font-weight:600}
 .ds-table tr.row-WATCH td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
-.ds-table.freeze tr.row-REWORK td:first-child{background-color:var(--crit-bg)}
-.ds-table tbody td.h-crit{background-color:var(--crit);color:#fff;font-weight:700}
-.ds-table tbody td.h-bad{background-color:var(--crit-bg);color:var(--crit);font-weight:700;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crit) 40%,transparent)}
-.ds-table tbody td.h-warn{background-color:var(--warn-bg);color:var(--ink);font-weight:600}
-.ds-table tbody td.h-good{background-color:var(--good-bg);color:var(--good);font-weight:600}
+.ds-table tbody td.h-crit{background-color:var(--crit);color:var(--on-crit);font-weight:700}
+.ds-table tbody td.h-bad{color:var(--crit);font-weight:600}
+.ds-table tbody td.h-warn{color:var(--ink);font-weight:600;text-decoration:underline dotted 2px var(--warn);text-underline-offset:4px}
+.ds-table tbody td.h-good{color:var(--good);font-weight:600}
 .ds-table tbody td.q1{background-color:var(--q1)}.ds-table tbody td.q2{background-color:var(--q2)}.ds-table tbody td.q3{background-color:var(--q3)}
-.ds-table tbody td.q4{background-color:var(--q4);color:var(--q-ink);font-weight:600}.ds-table tbody td.q5{background-color:var(--q5);color:var(--q-ink);font-weight:600}
+.ds-table tbody td.q4{background-color:var(--q4);color:var(--q4-ink);font-weight:600}.ds-table tbody td.q5{background-color:var(--q5);color:var(--q-ink);font-weight:600}
 .ds-table tbody td.q6{background-color:var(--q6);color:var(--q-ink);font-weight:700}
 .ds-table td.bar{background-image:linear-gradient(90deg,color-mix(in srgb,var(--s1) 22%,transparent) calc(var(--p) * 1%),transparent 0);background-repeat:no-repeat}
 .ds-table td.clip{max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:900px){.ds-table .p3{display:none}}
 @media (max-width:640px){.ds-table .p2{display:none}}
 .ds-filters{display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp3) 0 0}
-.ds-filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:var(--r-pill);padding:5px 11px;font:500 12px/1 var(--sans);cursor:pointer}
+/* Search field and table checkboxes (review pages such as the glossary review). */
+.ds-search{display:block;width:100%;font:400 var(--fs-ui)/1.4 var(--sans);color:var(--ink);background:var(--paper);border:0;border-bottom:1px solid var(--ink-2);padding:var(--sp2) 0;margin:var(--sp3) 0 0}
+.ds-search::placeholder{color:var(--muted)}
+.ds-search[hidden]{display:none}
+textarea.ds-search{border:1px solid var(--line);padding:var(--sp2);font-family:var(--mono);font-size:var(--fs-caption);resize:vertical}
+.ds-table input[type="checkbox"]{width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:pointer}
+.ds-table tr.is-changed td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.ds-filters button{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:var(--r-pill);padding:5px 11px;font:500 var(--fs-caption)/1 var(--sans);cursor:pointer}
 .ds-filters button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.ds-fold{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);padding:var(--sp2) var(--sp4);margin:var(--sp4) 0}
-.ds-fold summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
-.ds-diff{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);margin:var(--sp3) 0;scroll-margin-top:72px}
-.ds-diff summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp2);padding:var(--sp2) var(--sp3);font:500 13px/1.4 var(--sans);color:var(--ink)}
+.ds-fold{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;margin:var(--sp4) 0}
+.ds-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--sp2);padding:var(--sp3) 0;font:600 var(--fs-ui)/1.4 var(--sans);color:var(--ink-2)}
+.ds-fold>summary::-webkit-details-marker{display:none}
+.ds-fold>summary::before{content:"";flex:none;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--t-fast) var(--ease-out)}
+.ds-fold[open]>summary::before{transform:rotate(45deg)}
+.ds-fold>summary:hover{color:var(--ink)}
+.ds-fold[open]>summary{padding-bottom:var(--sp2)}
+.ds-fold>:last-child{margin-bottom:var(--sp4)}
+/* Opening and closing glide where the browser can animate to auto height; elsewhere it snaps open. */
+.ds-fold::details-content{block-size:0;overflow-y:clip;transition:block-size .3s var(--ease-out),content-visibility .3s allow-discrete}
+.ds-fold[open]::details-content{block-size:auto}
+/* Footnotes: a small numbered link in the text, the notes at the end of the page. */
+sup.ds-fn{font-size:.72em;line-height:0;margin-left:1px}
+sup.ds-fn a{text-decoration:none;color:var(--accent-text);font-weight:600;font-family:var(--sans)}
+.ds-footnotes{margin-top:var(--sp7);padding-top:var(--sp3);border-top:1px solid var(--line);font:400 var(--fs-table)/1.55 var(--sans);color:var(--ink-2)}
+.ds-footnotes ol{margin:0;padding-left:1.4em}
+.ds-serif .ds-main .ds-footnotes li{font:inherit}
+.ds-footnotes li:target{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:var(--r-sm)}
+.ds-fn-back{text-decoration:none;color:var(--muted)}
+/* ---- motion: short, eased, never needed to read the page ---- */
+:root{interpolate-size:allow-keywords}
+html{scroll-behavior:smooth}
+[id]{scroll-margin-top:var(--bar-offset)}
+a,.ds-rail a,.ds-fig-tbl,.ds-filters button,.ds-more,.ds-lang a{transition:color var(--t-fast) var(--ease-out),background-color var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+.ds-more:hover,.ds-fig-tbl:hover,.ds-filters button:hover{border-color:var(--axis);color:var(--ink)}
+.ds-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;overflow:hidden}
+.ds-progress i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--read,0))}
+/* Motion (2026-10-15): three quiet signs of life, nothing on the text. The reading progress bar; charts and diagrams
+   settle in once as they first scroll into view (ds.js marks figures only, and only when motion is allowed); hover
+   answers on table rows and the side menu. */
+.ds-motion .ds-rv{transition:opacity var(--t-reveal) var(--ease-out),transform var(--t-reveal) var(--ease-out)}
+.ds-motion .ds-rv:not(.in){opacity:0;transform:translateY(var(--sp2))}
+/* One focus ring for every control: ink, 2 px, shown at once (never animated). */
+:where(a,button,summary,[tabindex]):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ds-table th:focus-visible{outline-offset:-2px}
+/* Touch screens: small controls keep their look but get a 44 px hit area. */
+@media (pointer:coarse){
+  :is(.ds-fig-tbl,.ds-more,.ds-filters button,.ds-theme button,.ds-lang a,.ds-menu){position:relative}
+  :is(.ds-fig-tbl,.ds-more,.ds-filters button,.ds-theme button,.ds-lang a,.ds-menu)::after{content:"";position:absolute;inset:50% auto auto 50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .ds-fold::details-content{transition:none}
+}
+.ds-diff{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);margin:var(--sp3) 0;scroll-margin-top:var(--bar-offset)}
+.ds-diff summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp2);padding:var(--sp2) var(--sp3);font:500 var(--fs-table)/1.4 var(--sans);color:var(--ink)}
 .ds-diff[open] summary{border-bottom:1px solid var(--line)}
-.ds-diff-path{font-family:var(--mono);font-size:12.5px;word-break:break-all;flex:1 1 20ch}
+.ds-diff-path{font-family:var(--mono);font-size:var(--fs-caption);word-break:break-all;flex:1 1 20ch}
 .ds-diff-from{color:var(--muted)}
-.ds-diff-status{font:600 11px/1 var(--sans);text-transform:uppercase;letter-spacing:.04em;padding:4px 7px;border-radius:var(--r-pill);background:var(--ok-bg);color:var(--ink-2)}
+.ds-diff-status{font:600 var(--fs-xs)/1 var(--sans);text-transform:uppercase;letter-spacing:.04em;padding:4px 7px;border-radius:var(--r-pill);background:var(--ok-bg);color:var(--ink-2)}
 .ds-diff-status.added{background:var(--good-bg);color:var(--good)}.ds-diff-status.deleted{background:var(--crit-bg);color:var(--crit)}
-.ds-diff-status.renamed,.ds-diff-status.binary{background:var(--warn-bg);color:var(--warn-ink)}
-.ds-diff-n{font:600 12px/1 var(--mono);white-space:nowrap}.ds-diff-n .add{color:var(--good)}.ds-diff-n .del{color:var(--crit)}
+.ds-diff-status.renamed,.ds-diff-status.binary{background:var(--warn-bg);color:var(--warn-bg-ink)}
+.ds-diff-n{font:600 var(--fs-caption)/1 var(--mono);white-space:nowrap}.ds-diff-n .add{color:var(--good)}.ds-diff-n .del{color:var(--crit)}
 .ds-diff-note{margin:var(--sp2) var(--sp3);color:var(--muted);font-size:var(--fs-caption)}
 .ds-diff-scroll{overflow-x:auto}
-.ds-diff-body{border-collapse:collapse;width:100%;font:12.5px/1.5 var(--mono);table-layout:fixed}
+.ds-diff-body{border-collapse:collapse;width:100%;font:var(--fs-caption)/1.5 var(--mono);table-layout:fixed}
 .ds-diff-body td{padding:0 var(--sp2);vertical-align:top;border:0}
 .ds-diff-body col.ln{width:3.6em}
-.ds-diff-body td.ln{text-align:right;color:var(--muted);user-select:none;font-size:11.5px}
+.ds-diff-body td.ln{text-align:right;color:var(--muted);user-select:none;font-size:var(--fs-xs)}
 .ds-diff-body td.code{white-space:pre-wrap;word-break:break-word;color:var(--ink)}
 .ds-diff-body .sign{display:inline-block;width:1.4ch;user-select:none;font-weight:700}
 .ds-diff-body tr.add td{background:var(--good-bg)}.ds-diff-body tr.add .sign{color:var(--good)}
 .ds-diff-body tr.del td{background:var(--crit-bg)}.ds-diff-body tr.del .sign{color:var(--crit)}
 .ds-diff-body tr.add td.ln{box-shadow:inset 3px 0 0 var(--good)}.ds-diff-body tr.del td.ln{box-shadow:inset 3px 0 0 var(--crit)}
 .ds-diff-body tr.add td.ln+td.ln,.ds-diff-body tr.del td.ln+td.ln{box-shadow:none}
-.ds-diff-body tr.hunk td{background:var(--ok-bg);color:var(--muted);font-size:11.5px;padding:3px var(--sp3)}
+.ds-diff-body tr.hunk td{background:var(--ok-bg);color:var(--muted);font-size:var(--fs-xs);padding:3px var(--sp3)}
 .ds-diff-body tr.meta td{color:var(--muted);font-style:italic}
 .ds-diff-cut{color:var(--muted);font-family:var(--sans);font-style:italic}
 .ds-diff-view{padding:var(--sp3) var(--sp4) var(--sp4);border-bottom:1px solid var(--line);background:var(--paper)}
 .ds-diff-view.all-add{box-shadow:inset 4px 0 0 var(--good)}.ds-diff-view.all-del{box-shadow:inset 4px 0 0 var(--crit)}
-.ds-diff-legend{margin:0 0 var(--sp3);font:500 12px/1.4 var(--sans);color:var(--muted)}
+.ds-diff-legend{margin:0 0 var(--sp3);font:500 var(--fs-caption)/1.4 var(--sans);color:var(--muted)}
 .ds-diff-view>h3:first-of-type,.ds-diff-view>h3:first-child{margin-top:var(--sp2)}
 .ds-diff-view iframe{display:block;width:100%;height:620px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff}
 .ds-diff-lines{border-top:1px solid var(--line)}
-.ds-diff-lines>summary{cursor:pointer;padding:var(--sp2) var(--sp3);font:500 12.5px/1.4 var(--sans);color:var(--ink-2)}
+.ds-diff-lines>summary{cursor:pointer;padding:var(--sp2) var(--sp3);font:500 var(--fs-caption)/1.4 var(--sans);color:var(--ink-2)}
 ins.ds-rd-ins{background:var(--good-bg);color:inherit;text-decoration:none;border-radius:2px;box-shadow:0 0 0 1px color-mix(in srgb,var(--good) 30%,transparent)}
 del.ds-rd-del{background:var(--crit-bg);color:var(--ink-2);text-decoration:line-through;text-decoration-color:var(--crit);border-radius:2px}
 .ds-table tr.rd-add td,.ds-table tr.rd-add th{background-color:var(--good-bg)}
 .ds-table tr.rd-add td:first-child,.ds-table tr.rd-add th:first-child{box-shadow:inset 3px 0 0 var(--good)}
 .ds-table tr.rd-del td,.ds-table tr.rd-del th{background-color:var(--crit-bg);text-decoration:line-through;text-decoration-color:var(--crit)}
 .ds-table tr.rd-del td:first-child,.ds-table tr.rd-del th:first-child{box-shadow:inset 3px 0 0 var(--crit)}
-.ds-rd-fm th{font-family:var(--mono);font-size:12px;white-space:nowrap;width:1%}
-.ds-rd-flag{font:600 12px/1.4 var(--sans);color:var(--warn-ink);background:var(--warn-bg);display:inline-block;padding:3px 8px;border-radius:var(--r-pill)}
-@media (max-width:640px){.ds-diff-body col.ln{width:2.8em}.ds-diff-body td.ln{font-size:10.5px;padding:0 4px}}
+.ds-rd-fm th{font-family:var(--mono);font-size:var(--fs-caption);white-space:nowrap;width:1%}
+.ds-rd-flag{font:600 var(--fs-caption)/1.4 var(--sans);color:var(--warn-bg-ink);background:var(--warn-bg);display:inline-block;padding:3px 8px;border-radius:var(--r-pill)}
+@media (max-width:640px){.ds-diff-body col.ln{width:2.8em}.ds-diff-body td.ln{font-size:var(--fs-xs);padding:0 4px}}
 @media print{
-  .ds-bar,.ds-rail,.ds-fig-tbl,.ds-filters{display:none}
+  .ds-bar,.ds-rail,.ds-fig-tbl,.ds-filters,.ds-more,.ds-progress{display:none}
+  .ds-scroll.ds-short tbody tr:nth-child(n){display:table-row}
+  .ds-motion .ds-rv{opacity:1!important;transform:none!important}
+  .ds-fold::details-content{block-size:auto}
+  .ds-figure,.ds-tablefig{break-inside:avoid}
   .has-rail .ds-wrap{display:block}
-  .ds-scroll{max-height:none;overflow:visible}
+  .ds-scroll{overflow:visible}
+  .ds-side{float:none!important;width:auto!important}
+  .ds-hang>:is(.ds-tbl-cap,.ds-fig-cap){position:static!important;width:auto!important}
   .ds-figure,.ds-kpi,.ds-callout{break-inside:avoid}
+  hr.ds-pagebreak{break-after:page;visibility:hidden;margin:0}
   .ds-diff-body tr{break-inside:avoid}
 }
+
+/* Expand (2026-10-16): full-screen data view. */
+.ds-fig-x, .ds-x-open { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; cursor: pointer; margin-left: 6px; }
+.ds-x-open { display: block; margin: 0 0 6px auto; }
+.ds-main .ds-x-open { margin-left: auto; margin-right: 0; }
+.ds-fig-x:hover, .ds-x-open:hover { color: var(--ink); border-color: var(--axis); }
+dialog.ds-x { width: min(96vw, 1400px); height: min(92vh, 1000px); max-width: none; max-height: none; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); display: flex; flex-direction: column; }
+dialog.ds-x:not([open]) { display: none; }
+dialog.ds-x::backdrop { background: rgba(20, 20, 19, 0.45); }
+.ds-x-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.ds-x-head h3 { margin: 0 auto 0 0; font-size: 15px; }
+.ds-x-filter { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink); min-width: 180px; }
+.ds-x-count { font-size: 12px; color: var(--muted); }
+.ds-x-csv, .ds-x-close { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--ink); cursor: pointer; min-height: 32px; }
+.ds-x-body { overflow: auto; flex: 1; padding: 0 16px 16px; }
+.ds-x-body th { position: sticky; top: 0; background: var(--surface); cursor: pointer; }
+@media (pointer: coarse) { .ds-fig-x, .ds-x-open, .ds-x-csv, .ds-x-close { min-height: 44px; min-width: 44px; } }
+@media print { .ds-fig-x, .ds-x-open, dialog.ds-x { display: none !important; } }
+
+/* Decks (2026-10-21, report-design-system.md § Decks): the title and each ## section fill the screen and snap into
+   place; the slide counter sits bottom right; print gives one slide per page. */
+html:has(body.ds-deck){scroll-snap-type:y proximity}
+.ds-deck .ds-main>.ds-head{min-height:calc(100vh - var(--bar-offset));display:flex;flex-direction:column;justify-content:center;margin:0;scroll-snap-align:start;scroll-margin-top:var(--bar-offset)}
+.ds-deck .ds-main>.ds-head h1{font-size:calc(var(--fs-title) * 1.5)}
+.ds-deck .ds-main>section.ds-slide{display:flow-root;min-height:calc(100vh - var(--bar-offset));padding:var(--sp6) 0 var(--sp7);border-top:1px solid var(--line);scroll-snap-align:start;scroll-margin-top:var(--bar-offset)}
+.ds-deck .ds-main>section.ds-slide>h2:first-child{margin-top:0;padding-top:0;border-top:0;font-size:var(--fs-title)}
+.ds-deck-nav{position:fixed;right:var(--sp4);bottom:var(--sp4);z-index:20;display:flex;align-items:center;gap:var(--sp1);padding:2px var(--sp2);background:var(--paper);border:1px solid var(--line);border-radius:var(--r-pill);font:500 var(--fs-xs)/1 var(--sans);color:var(--muted)}
+.ds-deck-nav button{width:32px;height:32px;border:0;background:none;color:var(--ink);font:400 20px/1 var(--sans);cursor:pointer;border-radius:var(--r-pill)}
+.ds-deck-nav button:hover{background:var(--surface)}
+.ds-deck-count{min-width:4.5em;text-align:center;font-variant-numeric:tabular-nums}
+@media print{
+  .ds-deck-nav{display:none}
+  .ds-deck .ds-main>.ds-head,.ds-deck .ds-main>section.ds-slide{min-height:0}
+  .ds-deck .ds-main>section.ds-slide{break-before:page;border-top:0}
+}
+/* A deck keeps its title slide whole: the report rule that shrinks the title and hides the lede under a verdict does not apply. */
+.ds-deck .has-verdict .ds-head{margin:0}
+.ds-deck .has-verdict .ds-head h1{font:400 calc(var(--fs-title) * 1.5)/1.15 var(--serif);color:var(--ink);margin:0 0 var(--sp4)}
+.ds-deck .has-verdict .ds-head .ds-lede{display:block;max-width:var(--measure);font-size:var(--fs-lede)}
+
+/* The tool bar (2026-11-27, owner): the Logos Hub's layout and size, a colour per tool, the same in light and dark.
+   --tb (the tool's colour) and --tb-mut (its secondary text) are set on the header by bar(); a light bar (the Concept
+   Book's yellow) also sets --tb-on (its dark ink), --tb-line, --tb-soft and --tb-chip. */
+.brainbar{--tb-on:#fff;--tb-soft:rgba(255,255,255,.16);--tb-line:rgba(255,255,255,.28);--tb-chip:rgba(0,0,0,.22);--tb-chip-hover:rgba(0,0,0,.34);--tb-z:20;
+  position:sticky;top:0;z-index:var(--tb-z);box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;
+  background:var(--tb);color:var(--tb-on);border-bottom:1px solid rgba(0,0,0,.25);min-width:0;white-space:nowrap;
+  --tb-font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font:400 13px/1.2 var(--tb-font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.brainbar.brainbar-static{position:relative}
+.brainbar *{box-sizing:border-box;font-family:var(--tb-font);letter-spacing:normal;text-transform:none;text-shadow:none}
+/* the bar keeps its own colours on any page (a themed concept page styles b, em, a and span) */
+.brainbar .brainbar-name,.brainbar .brainbar-ctx b,.brainbar .brainbar-ctx em{color:var(--tb-on)}
+.brainbar-tile{flex:none;width:24px;height:24px;border-radius:6px;background:var(--tb-on);display:grid;place-items:center}
+/* 2026-11-27 (owner): the tool's name steps down, the page title is the largest text and sits on the bar, not in a box */
+.brainbar-name{flex:none;font-weight:600;font-size:14px}
+.brainbar-div{flex:none;width:1px;height:22px;background:var(--tb-line)}
+.brainbar-ctx{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:10px;color:var(--tb-on);text-decoration:none}
+.brainbar-ctx b{font-weight:700;font-size:17px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brainbar-ctx em{flex:none;font:600 11px/1 var(--tb-font);font-style:normal;padding:4px 8px;border-radius:999px;background:var(--tb-soft)}
+.brainbar-chips{display:flex;gap:6px;flex:none}
+.brainbar .brainbar-mono{font:12px/1 Consolas,"Cascadia Mono",ui-monospace,monospace;padding:5px 8px;border-radius:6px;background:var(--tb-chip);color:var(--tb-mut)}
+.brainbar-sp{flex:1 1 0;min-width:0}
+.brainbar-links{display:flex;gap:16px;min-width:0;overflow-x:auto;scrollbar-width:none;color:var(--tb-mut);font-size:13px}
+.brainbar-links a{color:inherit;text-decoration:none;padding:4px 0;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.brainbar-links a.on,.brainbar-links a[aria-current]{color:var(--tb-on);box-shadow:inset 0 -2px 0 var(--tb-on)}
+.brainbar-tools{display:flex;align-items:center;gap:4px;flex:none}
+.brainbar-btn{flex:none;display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;
+  color:var(--tb-on);font:600 12.5px/1 var(--tb-font);cursor:pointer}
+.brainbar-btn.brainbar-txt{padding:0 10px}
+.brainbar-btn[aria-pressed="true"]:not(.brainbar-theme),.brainbar-btn.on{background:var(--tb-on);color:var(--tb)}
+.brainbar-btn:disabled,.brainbar-btn[aria-disabled="true"]{opacity:.45;cursor:default}
+.brainbar-btn:active:not(:disabled){transform:translateY(1px)}
+.brainbar-seg{flex:none;display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--tb-chip)}
+.brainbar-seg .brainbar-btn{height:30px;min-width:30px;border-radius:6px}
+.brainbar-status{flex:none;display:flex;align-items:center;gap:6px;color:var(--tb-mut);font-size:12.5px}
+.brainbar-status i{width:7px;height:7px;border-radius:50%;background:var(--tb-on)}
+.brainbar-status.warn i{background:#FFD27A}
+.brainbar-theme .brainbar-i:last-child{display:none}
+[data-theme="dark"] .brainbar-theme .brainbar-i:first-child{display:none}
+[data-theme="dark"] .brainbar-theme .brainbar-i:last-child{display:block}
+/* the language switch: a segmented control */
+.brainbar .ds-lang,.brainbar .brainbar-lang{flex:none;display:inline-flex;margin:0;padding:2px;border:0;border-radius:8px;background:var(--tb-chip)}
+.brainbar .brainbar-lang button{font:600 12px/1 var(--tb-font);padding:8px 10px;border:0;border-radius:6px;background:none;color:var(--tb-mut);cursor:pointer}
+.brainbar .brainbar-lang button[aria-pressed="true"]{background:var(--tb-on);color:var(--tb)}
+.brainbar .ds-lang a,.brainbar .brainbar-lang a{font:600 12px/1 var(--tb-font);padding:8px 10px;border-radius:6px;color:var(--tb-mut);text-decoration:none}
+.brainbar .ds-lang a[aria-current="page"],.brainbar .brainbar-lang a[aria-current="page"]{background:var(--tb-on);color:var(--tb)}
+.brainbar-menu{display:none}
+.brainbar :is(a,button):focus-visible{outline:2px solid var(--tb-on);outline-offset:2px}
+@media (hover:hover){
+  .brainbar-btn:hover:not(:disabled){background:var(--tb-chip-hover)}
+  .brainbar-btn.on:hover,.brainbar-btn[aria-pressed="true"]:not(.brainbar-theme):hover{background:var(--tb-on)}
+  .brainbar-links a:hover,.brainbar .ds-lang a:hover,.brainbar .brainbar-lang a:hover{color:var(--tb-on)}
+}
+.brainbar .ds-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;overflow:hidden}
+.brainbar .ds-progress i{display:block;height:100%;background:var(--tb-on);opacity:.8;transform-origin:0 50%;transform:scaleX(var(--read,0))}
+@media (max-width:900px){.brainbar-chips{display:none}}
+@media (max-width:720px){
+  .brainbar{flex-wrap:wrap;gap:10px;padding:0 12px}
+  .brainbar-name,.brainbar-div,.brainbar-status{display:none}
+  .brainbar-ctx{flex:1 1 0}
+  .brainbar-ctx em{display:none}
+  .brainbar-sp{display:none}
+  .brainbar-links{display:none}
+  .brainbar-menu{display:inline-grid}
+  .brainbar.open .brainbar-links{display:flex;flex-direction:column;gap:2px;width:100%;order:9;padding:4px 0 10px}
+  .brainbar.open .brainbar-links a{overflow:hidden;text-overflow:ellipsis;padding:8px 0;box-shadow:none}
+}
+@media print{.brainbar{display:none}}
 </style>
 </head>
-<body class="">
-<header class="ds-bar"><a class="ds-bar-title" href="#top">HM Level Design Tools</a><nav class="ds-bar-links" aria-label="Sections"><a href="#pool-sort">Pool Sort</a><a href="#valley-smash">Valley Smash</a><a href="#fish-sort">Fish Sort</a><a href="#add-a-tool">Add a tool</a></nav><button class="ds-menu" type="button" aria-label="Sections" aria-expanded="false">&#9776;</button><div class="ds-theme" role="group" aria-label="Theme"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div></header>
-<div class="ds-wrap"><main class="ds-main" id="top">
-<header class="ds-head"><p class="ds-eyebrow">HM Games</p><h1>HM Level Design Tools</h1><p class="ds-lede">Browser tools for designing, checking and reading levels of HM Games projects. Open a tool from its card; each one runs on its own, nothing to install.</p><p class="ds-meta">Built 2026-10-02 · 4 tools</p></header>
+<body class="has-rail">
+<header class="brainbar" style="--tb:#547617;--tb-mut:#eef1e8" data-tool="editor"><span class="brainbar-tile"><svg class="brainbar-i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#547617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="M14 21l.8-3.2 4.6-4.6 2.4 2.4-4.6 4.6z"/></svg></span><span class="brainbar-name">Level editor</span><i class="brainbar-div"></i><span class="brainbar-ctx"><b>HM Level Design Tools</b><em>HM Games</em></span><span class="brainbar-chips"><span class="brainbar-mono">4 tools</span></span><span class="brainbar-sp"></span><nav class="brainbar-links ds-bar-links" aria-label="Sections"><a href="#pool-sort">Pool Sort</a><a href="#valley-smash">Valley Smash</a><a href="#fish-sort">Fish Sort</a><a href="#add-a-tool">Add a tool</a></nav><i class="brainbar-div brainbar-div-r"></i><button type="button" class="brainbar-btn brainbar-theme" data-theme-toggle aria-label="Dark theme" aria-pressed="false" title="Dark theme"><svg class="brainbar-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="brainbar-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button type="button" class="brainbar-btn brainbar-menu ds-menu" aria-label="Sections" aria-expanded="false"><svg class="brainbar-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="ds-progress" aria-hidden="true"><i></i></div></header>
+<div class="ds-wrap"><nav class="ds-rail" aria-label="Contents"><a href="#pool-sort">Pool Sort</a><a href="#valley-smash">Valley Smash</a><a href="#fish-sort">Fish Sort</a><a href="#add-a-tool">Add a tool</a></nav><main class="ds-main" id="top">
+<header class="ds-head"><p class="ds-eyebrow">HM Games</p><h1>HM Level Design Tools</h1><p class="ds-lede">Browser tools for designing, checking and reading levels of HM Games projects. Open a tool from its card; each one runs on its own, nothing to install.</p><p class="ds-meta">Built 2026-12-16 · 4 tools</p></header>
 <div class="ds-chips"><span class="ds-chip OK">live 2</span><span class="ds-chip PENDING">planned 2</span></div>
 <h2 id="pool-sort"><img class="ds-icon sm" src="icons/pool-sort.webp" alt="" width="24" height="24" loading="lazy" decoding="async">Pool Sort</h2><div class="ds-grid"><section class="ds-panel"><div class="ds-fig-head"><img class="ds-icon" src="icons/pool-sort.webp" alt="Pool Sort" width="40" height="40" loading="lazy" decoding="async"><h4><a href="tools/pool-sort-level-editor/index.html">Pool Sort level editor</a></h4><span class="ds-chip OK">live</span></div><p class="ds-fig-sub">Pool Sort · since 2026-10-01</p><p>Edit Pool Sort levels as floats drawn with the game’s art: items on every slot, every mechanic, level settings, save in place. Playtest with the game’s own rules, spawn and pool physics.</p><p class="ds-fig-cap"><a href="tools/pool-sort-level-editor/index.html">Open the tool</a></p></section></div>
 <h2 id="valley-smash"><img class="ds-icon sm" src="icons/valley-smash.webp" alt="" width="24" height="24" loading="lazy" decoding="async">Valley Smash</h2><div class="ds-grid"><section class="ds-panel"><div class="ds-fig-head"><img class="ds-icon" src="icons/valley-smash.webp" alt="Valley Smash" width="40" height="40" loading="lazy" decoding="async"><h4><a href="tools/valley-smash-level-editor/index.html">Valley Smash level editor</a></h4><span class="ds-chip OK">live</span></div><p class="ds-fig-sub">Valley Smash · since 2026-09-09</p><p>Edit shooter levels on a board with the game's real art in 2D and 3D views, load a level folder, save back in place.</p><p class="ds-fig-cap"><a href="tools/valley-smash-level-editor/index.html">Open the tool</a></p></section><section class="ds-panel"><div class="ds-fig-head"><img class="ds-icon" src="icons/valley-smash.webp" alt="Valley Smash" width="40" height="40" loading="lazy" decoding="async"><h4>Valley Smash level dashboard</h4><span class="ds-chip PENDING">planned</span></div><p class="ds-fig-sub">Valley Smash · since 2026-09-21</p><p>Per-level win rate, churn and ammo surplus from BigQuery exports, with walls flagged.</p><p class="ds-fig-cap">Not moved in yet; lives at <code>01-projects/valley-smash/BANGIAO-Data-OBS-ValleySmash/tools/dashboard-v2-template.html</code>.</p></section></div>
@@ -268,11 +542,117 @@ del.ds-rd-del{background:var(--crit-bg);color:var(--ink-2);text-decoration:line-
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
-        links.forEach(function (a) { a.classList.remove('on'); });
-        (byId[e.target.id] || []).forEach(function (a) { a.classList.add('on'); });
+        links.forEach(function (a) { a.classList.remove('on'); a.removeAttribute('aria-current'); });
+        (byId[e.target.id] || []).forEach(function (a) { a.classList.add('on'); a.setAttribute('aria-current', 'location'); });
       });
     }, { rootMargin: '-72px 0px -70% 0px' });
     Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
+  // Margin layout (2026-10-15). Sorts each block of the page into the margin column (.ds-side), the whole sheet
+  // (.ds-wide) or the text column (no class), before the charts draw (they size to their box). Rules:
+  // - a block marked <!-- side --> in Markdown (data-side) goes to the margin; a marked paragraph that follows a table
+  //   or chart moves up beside it, or under it as its caption when that block takes the whole sheet;
+  // - callouts (notes) go to the margin;
+  // - a report that opens with a verdict over its key numbers (the first ## followed by tiles) gets the verdict
+  //   styling, and those first tiles stack in the margin beside the findings;
+  // - a table goes to the margin when it fits the margin and has 14 rows or fewer, to the text column when it fits the
+  //   text column with room to spare, wraps its labels little and has 6 columns or fewer, and to the whole sheet otherwise;
+  // - a chart marked wide and every diagram take the whole sheet (drawings and real art stay in the text column);
+  //   other charts and tables in the text column hang their caption in the
+  //   margin, unless a note already sits there;
+  // - a margin block with no text beside it (it runs into a wide block or a heading) stays in the text column.
+  function px(name, fallback) { var v = parseFloat(getComputedStyle(root).getPropertyValue(name)); return isNaN(v) ? fallback : v; }
+  function initLayout() {
+    var main = document.querySelector('.ds-main');
+    if (!main) return;
+    var MARGIN = px('--margin', 272), TEXT = px('--measure', 640);
+    var flows = main.querySelectorAll(':scope > article, :scope > section');
+    flows = flows.length ? Array.prototype.slice.call(flows) : [main];
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0';
+    main.appendChild(probe);
+    function measure(table) {
+      var c = table.cloneNode(true); c.style.width = 'max-content'; probe.appendChild(c);
+      var max = c.getBoundingClientRect().width; c.style.width = 'min-content';
+      var min = c.getBoundingClientRect().width; probe.removeChild(c);
+      var head = table.tHead && table.tHead.rows[0];
+      return { max: max, min: min, cols: head ? head.cells.length : 0, rows: table.tBodies[0] ? table.tBodies[0].rows.length : 0 };
+    }
+    flows.forEach(function (flow, fi) {
+      var kids = Array.prototype.slice.call(flow.children);
+      var first = kids[0];
+      var verdict = fi === 0 && first && first.tagName === 'H2' &&
+        [first.nextElementSibling, first.nextElementSibling && first.nextElementSibling.nextElementSibling].some(function (n) { return n && n.classList.contains('ds-kpis'); });
+      if (verdict) { first.classList.add('ds-verdict'); main.classList.add('has-verdict'); }
+      var firstKpis = flow.querySelector(':scope > .ds-kpis');
+      kids.forEach(function (el) {
+        if (el.hasAttribute('data-side')) { el.classList.add('ds-side'); return; }
+        if (el.classList.contains('ds-callout')) { el.classList.add('ds-side'); return; }
+        if (el.classList.contains('ds-kpis')) { el.classList.add(verdict && el === firstKpis ? 'ds-side' : 'ds-wide'); return; }
+        if (el.matches('.ds-figure.wide, .ds-illus:not(.ds-art)')) { el.classList.add('ds-wide'); return; } // diagrams need the room
+        if (el.matches('.ds-tablefig, .ds-scroll')) {
+          var t = el.querySelector('table');
+          if (!t) return;
+          if (t.classList.contains('freeze')) { el.classList.add('ds-wide'); return; }
+          var w = measure(t);
+          // The text column takes a table only with room to spare (5 %) and without wrapping its labels hard (its natural
+          // width under 1.3 columns); a table at the edge would scroll and hide its last column.
+          if (w.max <= MARGIN && w.rows <= 14) el.classList.add('ds-side');
+          else if (w.min > TEXT * 0.95 || w.max > TEXT * 1.3 || w.cols > 6) el.classList.add('ds-wide');
+        }
+      });
+      // A marked paragraph after a table or chart is its note: beside it, or under it when that block is wide.
+      flow.querySelectorAll(':scope > p.ds-side').forEach(function (p) {
+        var prev = p.previousElementSibling;
+        if (!prev || !prev.matches('.ds-tablefig, .ds-scroll, .ds-figure, .ds-illus')) return;
+        if (prev.classList.contains('ds-wide')) { p.classList.remove('ds-side'); p.classList.add('ds-under'); return; }
+        flow.insertBefore(p, prev);
+      });
+      // A margin block needs text beside it.
+      flow.querySelectorAll(':scope > .ds-side').forEach(function (n) {
+        var next = n.nextElementSibling;
+        while (next && next.classList.contains('ds-side')) next = next.nextElementSibling;
+        if (!next || next.classList.contains('ds-wide') || next.matches('.wide, .ds-grid, .ds-diff, h2, h3')) { n.classList.remove('ds-side'); n.classList.add('ds-inline'); }
+      });
+      // Captions of text-column tables and charts hang in the margin, unless a note already sits there.
+      flow.querySelectorAll(':scope > .ds-tablefig:not(.ds-wide):not(.ds-side), :scope > .ds-figure:not(.ds-wide):not(.ds-side)').forEach(function (f) {
+        var prev = f.previousElementSibling;
+        if (prev && prev.classList.contains('ds-side')) return;
+        if (f.querySelector(':scope > .ds-tbl-cap, :scope > .ds-fig-cap')) f.classList.add('ds-hang');
+      });
+    });
+    main.removeChild(probe);
+    // The compact side menu cuts long headings to one line; the full heading shows on hover.
+    document.querySelectorAll('.ds-rail a').forEach(function (a) { a.title = a.textContent.trim(); });
+  }
+  ds.layout = initLayout;
+
+  // Decks (2026-10-21): Right, Page Down and Space go to the next slide, Left and Page Up to the previous one, Home and
+  // End to the ends; Up and Down still scroll, so a tall slide reads to its end. Keys are left alone while a field or a
+  // dialog (Expand) has the focus. The counter shows the slide that holds the middle of the screen.
+  function initDeck() {
+    if (!document.body.classList.contains('ds-deck')) return;
+    var main = document.querySelector('.ds-main');
+    var slides = Array.prototype.slice.call(main.querySelectorAll(':scope > .ds-head, :scope > section.ds-slide'));
+    var count = document.querySelector('.ds-deck-count');
+    var cur = 0;
+    var smooth = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function setCur(i) { cur = i; if (count) count.textContent = (i + 1) + ' / ' + slides.length; }
+    function go(i) { i = Math.max(0, Math.min(slides.length - 1, i)); slides[i].scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); setCur(i); }
+    setCur(0);
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) setCur(slides.indexOf(e.target)); }); }, { rootMargin: '-50% 0px -50% 0px' });
+      slides.forEach(function (s) { io.observe(s); });
+    }
+    document.querySelectorAll('.ds-deck-nav [data-deck]').forEach(function (b) { b.addEventListener('click', function () { go(cur + (b.getAttribute('data-deck') === 'next' ? 1 : -1)); }); });
+    addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('input, textarea, select, button, [contenteditable], dialog, [data-motion-root]')) return; // a step figure keeps its own arrow keys
+      var k = e.key, step = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 }[k];
+      if (step) { e.preventDefault(); go(cur + step); } else if (k === 'Home') { e.preventDefault(); go(0); } else if (k === 'End') { e.preventDefault(); go(slides.length - 1); }
+    });
   }
 
   var FLAG_ORDER = ['REWORK', 'WATCH', 'OK', 'PENDING'];
@@ -280,7 +660,8 @@ del.ds-rd-del{background:var(--crit-bg);color:var(--ink-2);text-decoration:line-
   function cellValue(td) {
     var s = td.textContent.trim();
     if (s === '' || s === '–' || s === '-') return null;
-    var n = Number(s.replace(/[,$%€\s]/g, ''));
+    // A trailing ▲ ▼ (significant against a baseline) is a mark, not part of the number.
+    var n = Number(s.replace(/\s*[▲▼]$/, '').replace(/[,$%€\s]/g, ''));
     return isNaN(n) ? s.toLowerCase() : n;
   }
   function initTables(scope) {
@@ -292,6 +673,7 @@ del.ds-rd-del{background:var(--crit-bg);color:var(--ink-2);text-decoration:line-
           var asc = th.getAttribute('aria-sort') !== 'ascending';
           ths.forEach(function (x) { x.removeAttribute('aria-sort'); });
           th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+          closeDetails(table);
           var tbody = table.tBodies[0];
           var rows = Array.prototype.slice.call(tbody.rows);
           rows.sort(function (a, b) {
@@ -316,13 +698,61 @@ del.ds-rd-del{background:var(--crit-bg);color:var(--ink-2);text-decoration:line-
       ['ALL'].concat(values).forEach(function (v) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = v; b.setAttribute('aria-pressed', String(v === 'ALL'));
         b.addEventListener('click', function () {
+          closeDetails(table);
           bar.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
           Array.prototype.forEach.call(table.tBodies[0].rows, function (r) { r.hidden = v !== 'ALL' && r.getAttribute('data-' + key) !== v; });
+          // A filter shows every matching row, so a shortened table opens fully.
+          var sb = table.closest('.ds-scroll');
+          if (sb && sb.classList.contains('ds-short')) { sb.classList.remove('ds-short'); var mb = sb.parentNode.querySelector('.ds-more'); if (mb) mb.hidden = true; }
         });
         bar.appendChild(b);
       });
       var box = table.closest('.ds-scroll') || table;
       box.parentNode.insertBefore(bar, box);
+    });
+  }
+  function rowsFor(spec) { return ds.chart && ds.chart.rowsOf ? ds.chart.rowsOf(spec, ds.dataset(spec.data)) : ds.dataset(spec.data); }
+
+  // Row details (2026-10-28): a row marked data-detail opens a panel under it, from the table's <template>, its {{field}}
+  // filled from the dataset row whose key is the row's value; the charts in the panel draw on open. Sort and filter close it.
+  function closeDetails(table) {
+    [].slice.call(table.querySelectorAll('tr.ds-detail-row')).forEach(function (r) { r.remove(); });
+    [].forEach.call(table.querySelectorAll('tr[aria-expanded="true"]'), function (r) { r.setAttribute('aria-expanded', 'false'); });
+  }
+  function detailValue(v) {
+    if (v === null || v === undefined || v === '') return '–';
+    if (typeof v === 'number') return Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { maximumFractionDigits: 1 });
+    return escHtml(v);
+  }
+  function initDetails() {
+    document.querySelectorAll('table.ds-table[data-detail-data]').forEach(function (table) {
+      var tpl = table.parentNode.querySelector('template.ds-detail-tpl');
+      if (!tpl || !table.tBodies[0]) return;
+      var data = table.getAttribute('data-detail-data'), key = table.getAttribute('data-detail-key');
+      function toggle(tr) {
+        var open = tr.nextElementSibling && tr.nextElementSibling.classList.contains('ds-detail-row') ? tr.nextElementSibling : null;
+        if (open) { open.remove(); tr.setAttribute('aria-expanded', 'false'); return; }
+        var v = tr.getAttribute('data-detail');
+        var row = (ds.dataset(data) || []).filter(function (r) { return String(r[key]) === v; })[0] || {};
+        var html = tpl.innerHTML.replace(/\{\{(\w+)\}\}/g, function (m, f) { return f === key ? escHtml(v) : detailValue(row[f]); });
+        var d = document.createElement('tr'); d.className = 'ds-detail-row';
+        d.innerHTML = '<td colspan="' + tr.cells.length + '"><div class="ds-detail">' + html + '</div></td>';
+        tr.parentNode.insertBefore(d, tr.nextSibling);
+        // A wide table scrolls sideways: the panel stays as wide as the visible part of the table, not the whole row.
+        var box = table.closest('.ds-scroll');
+        if (box && box.clientWidth) d.querySelector('.ds-detail').style.maxWidth = Math.max(260, Math.min(960, box.clientWidth - 32)) + 'px';
+        tr.setAttribute('aria-expanded', 'true');
+        if (ds.chart && ds.chart.renderAll) ds.chart.renderAll(d);
+      }
+      table.tBodies[0].addEventListener('click', function (e) {
+        var tr = e.target.closest('tr.ds-has-detail');
+        if (!tr || e.target.closest('a, button') || tr.closest('table') !== table) return;
+        toggle(tr);
+      });
+      table.tBodies[0].addEventListener('keydown', function (e) {
+        var tr = e.target.closest && e.target.closest('tr.ds-has-detail');
+        if (tr && e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(tr); }
+      });
     });
   }
   function initFigureTables() {
@@ -333,7 +763,7 @@ del.ds-rd-del{background:var(--crit-bg);color:var(--ink-2);text-decoration:line-
         var open = fig.querySelector('.ds-fig-table');
         if (open) { open.remove(); btn.setAttribute('aria-pressed', 'false'); return; }
         var spec = JSON.parse(fig.getAttribute('data-chart'));
-        var rows = ds.dataset(spec.data);
+        var rows = rowsFor(spec);
         var cols = [spec.x, spec.facet, spec.series, spec.value, spec.size].concat(Array.isArray(spec.y) ? spec.y : [spec.y])
           .filter(function (c, i, a) { return c && a.indexOf(c) === i; });
         var html = '<div class="ds-scroll ds-fig-table"><table class="ds-table" data-sort><thead><tr>' +
@@ -348,7 +778,146 @@ del.ds-rd-del{background:var(--crit-bg);color:var(--ink-2);text-decoration:line-
     });
   }
 
-  var inits = [initTheme, initSections, function () { initTables(document); }, initFigureTables];
+  // A table of more than SHORT_MAX rows opens on its first SHORT_SHOW; one button shows the rest. Tables marked
+  // data-full (<!-- table: full --> in Markdown) and the tables a chart's Table button opens stay whole.
+  var SHORT_MAX = 20, SHORT_SHOW = 12;
+  function initShortTables() {
+    document.querySelectorAll('.ds-scroll > table.ds-table').forEach(function (table) {
+      var box = table.parentNode;
+      if (table.hasAttribute('data-full') || box.classList.contains('ds-fig-table') || !table.tBodies[0]) return;
+      var n = table.tBodies[0].rows.length;
+      if (n <= SHORT_MAX) return;
+      box.classList.add('ds-short');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ds-more'; b.setAttribute('aria-expanded', 'false');
+      b.textContent = 'Show all ' + n + ' rows';
+      b.addEventListener('click', function () {
+        var open = !box.classList.toggle('ds-short');
+        b.setAttribute('aria-expanded', String(open));
+        b.textContent = open ? 'Show the first ' + SHORT_SHOW + ' rows' : 'Show all ' + n + ' rows';
+        if (!open && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });
+      });
+      var fig = box.parentNode.classList.contains('ds-tablefig') ? box.parentNode : null;
+      if (fig) fig.appendChild(b); else box.parentNode.insertBefore(b, box.nextSibling);
+    });
+  }
+
+  // Reading progress: the thin bar under the top bar fills as the page scrolls.
+  function initProgress() {
+    var bar = document.querySelector('.ds-progress');
+    if (!bar) return;
+    var queued = false;
+    function update() {
+      queued = false;
+      var h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.setProperty('--read', h > 0 ? Math.min(1, Math.max(0, scrollY / h)).toFixed(4) : 0);
+    }
+    addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+
+  // Reveal (2026-10-15): charts and diagrams below the first screen settle in once as they come into view; text, tiles
+  // and tables never move. What is on screen at load is shown at once. Off when the reader asks for reduced motion or
+  // the browser lacks the observer.
+  // 2026-12-14: screenshots and art (.ds-art) never fade in, and a scroll check backs the observer up: in some viewers
+  // (a hidden or embedded window) the observer never fires and every figure below the first screen stayed invisible.
+  function initReveal() {
+    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    var vh = innerHeight, waiting = [];
+    document.querySelectorAll('.ds-main .ds-figure:not(.ds-art)').forEach(function (el) {
+      el.classList.add('ds-rv');
+      if (el.getBoundingClientRect().top < vh) el.classList.add('in'); else { io.observe(el); waiting.push(el); }
+    });
+    var check = function () {
+      waiting = waiting.filter(function (el) { if (el.getBoundingClientRect().top < innerHeight) { el.classList.add('in'); return false; } return true; });
+      if (!waiting.length) removeEventListener('scroll', check, true);
+    };
+    if (waiting.length) addEventListener('scroll', check, { capture: true, passive: true });
+    root.classList.add('ds-motion');
+  }
+
+  // Printing opens every closed section and restores them after.
+  function initPrintFolds() {
+    var opened = [];
+    addEventListener('beforeprint', function () { opened = Array.prototype.filter.call(document.querySelectorAll('details:not([open])'), function (d) { d.open = true; return true; }); });
+    addEventListener('afterprint', function () { opened.forEach(function (d) { d.open = false; }); opened = []; });
+  }
+
+  // Expand (2026-10-16): a chart's whole dataset or a long table in a full-screen dialog with filter, sort and CSV.
+  function openExpand(title, caption, cols, rows, names, opener) {
+    var X = ds.expand, dlg = document.createElement('dialog'), sorted = rows, sortCol = null, dir = 'asc', shown = rows;
+    dlg.className = 'ds-x';
+    var o = { title: title, caption: caption, cols: cols, rows: rows, total: rows.length, names: names };
+    // The skeleton (head, input, table) is built once; filter and sort repaint only the header marks, body and count.
+    dlg.innerHTML = X.dialogHtml(o);
+    var f = dlg.querySelector('.ds-x-filter'), tbody = dlg.querySelector('tbody'), count = dlg.querySelector('.ds-x-count');
+    var ths = dlg.querySelectorAll('th[data-col]');
+    function paint() {
+      shown = X.filter(sorted, cols, f.value);
+      var v = { cols: cols, rows: shown, total: rows.length };
+      tbody.innerHTML = X.bodyHtml(v); count.textContent = X.countText(v);
+      [].forEach.call(ths, function (th) { th.setAttribute('aria-sort', th.dataset.col === sortCol ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'); });
+    }
+    f.addEventListener('input', paint);
+    dlg.querySelector('.ds-x-close').addEventListener('click', function () { dlg.close(); });
+    dlg.querySelector('.ds-x-csv').addEventListener('click', function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([X.csv(cols, shown)], { type: 'text/csv' }));
+      a.download = (title || 'data').replace(/[^\w.-]+/g, '-').toLowerCase() + '.csv'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+    [].forEach.call(ths, function (th) {
+      function sortBy() {
+        dir = sortCol === th.dataset.col && dir === 'asc' ? 'desc' : 'asc'; sortCol = th.dataset.col;
+        sorted = X.sortRows(rows, sortCol, dir); paint();
+      }
+      // Headers are buttons for the keyboard too: Tab reaches them (tabindex in expand.js), Enter or Space sorts.
+      th.addEventListener('click', sortBy);
+      th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sortBy(); } });
+    });
+    document.body.appendChild(dlg); paint();
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', function () { dlg.remove(); if (opener) opener.focus(); });
+    dlg.showModal();
+  }
+  // Rows keep each cell's display text (what the page shows and the CSV exports); sorting parses it (expand.sortKey).
+  function tableRows(table) {
+    var cols = [].map.call(table.tHead.rows[0].cells, function (th) { return th.textContent.trim(); });
+    var rows = [].filter.call(table.tBodies[0].rows, function (tr) { return !tr.classList.contains('ds-detail-row'); }).map(function (tr) {
+      var o = {}; [].forEach.call(tr.cells, function (td, i) { var t = td.textContent.trim(); o[cols[i]] = t === '–' ? null : t; }); return o;
+    });
+    return { cols: cols, rows: rows };
+  }
+  function initExpand() {
+    document.querySelectorAll('figure.ds-figure[data-chart]').forEach(function (fig) {
+      var btn = fig.querySelector('.ds-fig-x'); if (!btn) return;
+      btn.addEventListener('click', function () {
+        var spec = JSON.parse(fig.getAttribute('data-chart')), rows = rowsFor(spec) || [];
+        var pref = [spec.x, spec.facet, spec.series].concat(Array.isArray(spec.y) ? spec.y : [spec.y]);
+        var h = fig.querySelector('h4'), cap = fig.querySelector('.ds-fig-cap');
+        openExpand(h ? h.textContent : '', cap ? cap.textContent : '', ds.expand.columns(rows, pref), rows, spec.names || {}, btn);
+      });
+    });
+    document.querySelectorAll('.ds-scroll > table.ds-table').forEach(function (table) {
+      var box = table.parentNode;
+      if (box.classList.contains('ds-fig-table') || box.closest('dialog') || !table.tBodies[0]) return;
+      // Long tables (more than 8 rows) and tables wider than their column get an Expand button.
+      if (table.tBodies[0].rows.length <= 8 && box.scrollWidth <= box.clientWidth) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ds-x-open'; b.textContent = 'Expand';
+      b.addEventListener('click', function () {
+        var d = tableRows(table), wrap = box.closest('.ds-tablefig'), capEl = wrap && wrap.querySelector('.ds-tbl-cap');
+        var cap = capEl ? capEl.textContent.trim() : '';
+        openExpand(cap ? cap.split('.')[0] : 'Table', cap, d.cols, d.rows, {}, b);
+      });
+      box.parentNode.insertBefore(b, box);
+    });
+  }
+
+  var inits = [initLayout, initDeck, initTheme, initSections, function () { initTables(document); }, initFigureTables, initDetails, initShortTables, initExpand, initProgress, initReveal, initPrintFolds];
   ds.onInit = function (fn) { inits.push(fn); };
   function init() {
     inits.forEach(function (fn) { fn(); });
@@ -358,6 +927,107 @@ del.ds-rd-del{background:var(--crit-bg);color:var(--ink-2);text-decoration:line-
   // Deferred CDN scripts (Plot) run before DOMContentLoaded, so charts can draw from init.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 })();
+
+/* The tool bar's script: the theme button and the phone menu. A page with its own runtime (report-ds) may handle the
+   theme itself; this script then only keeps the button's state. No closing script tag anywhere in this file. */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var bar = document.querySelector('.brainbar');
+  if (!bar) return;
+  var btn = bar.querySelector('[data-theme-toggle]');
+  function sync() {
+    if (!btn) return;
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.setAttribute('aria-label', dark ? 'Light theme' : 'Dark theme');
+    btn.title = dark ? 'Light theme' : 'Dark theme';
+  }
+  if (btn && !btn.hasAttribute('data-theme-own')) {
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      if (window.ds && window.ds.setTheme) window.ds.setTheme(next, true);
+      else if (window.tbSetTheme) window.tbSetTheme(next);
+      else root.setAttribute('data-theme', next);
+    });
+  }
+  if ('MutationObserver' in window) new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  sync();
+  var menu = bar.querySelector('.brainbar-menu');
+  if (menu) {
+    menu.addEventListener('click', function () { var open = bar.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); });
+    bar.querySelectorAll('.brainbar-links a').forEach(function (a) { a.addEventListener('click', function () { bar.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); }); });
+  }
+})();
+
+/* report-ds Expand: the full data of a chart or table in a full-screen dialog. Pure helpers here (Node-testable);
+   ds.js opens the dialog and wires its controls. No closing script tag may appear in this file. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else { root.ds = root.ds || {}; root.ds.expand = api; }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function columns(rows, preferred) {
+    var out = [];
+    function add(c) { if (c && out.indexOf(c) < 0) out.push(c); }
+    (preferred || []).forEach(add);
+    rows.forEach(function (r) { Object.keys(r).forEach(add); });
+    return out;
+  }
+  function filter(rows, cols, text) {
+    var q = String(text || '').trim().toLowerCase();
+    if (!q) return rows.slice();
+    return rows.filter(function (r) { return cols.some(function (c) { return r[c] !== null && r[c] !== undefined && String(r[c]).toLowerCase().indexOf(q) >= 0; }); });
+  }
+  // Parses a displayed cell ("1,234", "12.3 %", "$0.45", "−0.2", "3 pts", "7.2 ▲") to a number; anything else is null.
+  function sortKey(t) {
+    if (typeof t === 'number') return isFinite(t) ? t : null;
+    if (t === null || t === undefined) return null;
+    var s = String(t).trim().replace(/\s*[▲▼]$/, '').replace(/−/g, '-').replace(/^(-?)\$\s*/, '$1').replace(/\s*(%|pts)$/, '');
+    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+    return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+  }
+  function sortRows(rows, col, dir) {
+    var s = dir === 'desc' ? -1 : 1;
+    return rows.slice().sort(function (a, b) {
+      var x = a[col], y = b[col], nx = x === null || x === undefined || x === '' || x === '–', ny = y === null || y === undefined || y === '' || y === '–';
+      if (nx || ny) return nx === ny ? 0 : nx ? 1 : -1;
+      var kx = sortKey(x), ky = sortKey(y);
+      return (kx !== null && ky !== null ? kx - ky : String(x).localeCompare(String(y))) * s;
+    });
+  }
+  // A text cell that starts with = + - @ is read as a formula by a spreadsheet: a leading ' keeps it text. Numbers, and
+  // text that reads as one ("-0.2", "-5 %"), are left as they are.
+  function cell(v) {
+    var s = v === null || v === undefined ? '' : String(v);
+    if (typeof v !== 'number' && /^[=+\-@]/.test(s) && sortKey(s) === null) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function csv(cols, rows) { return [cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return cell(r[c]); }).join(','); })).join('\r\n') + '\r\n'; }
+  function headHtml(o) {
+    return '<div class="ds-x-head"><h3>' + esc(o.title || 'Data') + '</h3>' +
+      '<input type="search" class="ds-x-filter" placeholder="Filter rows" aria-label="Filter rows">' +
+      '<span class="ds-x-count">' + countText(o) + '</span>' +
+      '<button type="button" class="ds-x-csv">Download CSV</button><button type="button" class="ds-x-close" aria-label="Close">Close</button></div>' +
+      (o.caption ? '<p class="ds-fig-cap">' + esc(o.caption) + '</p>' : '');
+  }
+  function countText(o) { return o.rows.length + ' of ' + (o.total === undefined ? o.rows.length : o.total) + ' rows'; }
+  function headRowHtml(o) {
+    var names = o.names || {};
+    return '<tr>' + o.cols.map(function (c) { return '<th scope="col" tabindex="0" data-col="' + esc(c) + '">' + esc(names[c] || c) + '</th>'; }).join('') + '</tr>';
+  }
+  function bodyHtml(o) {
+    return o.rows.map(function (r) {
+      return '<tr>' + o.cols.map(function (c) { var v = r[c]; return '<td' + (typeof v === 'number' || (typeof v === 'string' && sortKey(v) !== null) ? ' class="n"' : '') + '>' + (v === null || v === undefined || v === '' ? '–' : esc(v)) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+  }
+  function dialogHtml(o) {
+    return headHtml(o) + '<div class="ds-x-body"><table class="ds-table"><thead>' + headRowHtml(o) + '</thead><tbody>' + bodyHtml(o) + '</tbody></table></div>';
+  }
+  return { columns: columns, filter: filter, sortKey: sortKey, sortRows: sortRows, countText: countText, bodyHtml: bodyHtml, csv: csv, dialogHtml: dialogHtml, esc: esc };
+});
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Valley Smash — Level Editor</title>
+<title>Level editor - Valley Smash</title>
 <style>
 /* ═══════════════════════════════════════════════════════════════════════════
    BLOCK SHOOT — LEVEL EDITOR · HỆ THIẾT KẾ (design tokens)
@@ -654,8 +654,76 @@ body[data-ui="xl"] #left,body[data-ui="xl"] #right,body[data-ui="xl"] #topbar,bo
   font-weight:600;white-space:nowrap;flex:0 0 auto}
 .pickrow>select{flex:1;min-width:0}
 </style>
-</head>
-<body>
+<!--brainbar:head--><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23547617%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%2213.5%22%20y%3D%223%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2213.5%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M14%2021l.8-3.2%204.6-4.6%202.4%202.4-4.6%204.6z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><meta name="views-ds" content="vds 1.0.0; editor repo"><style id="brainbar-css">/* The tool bar (2026-11-27, owner): the Logos Hub's layout and size, a colour per tool, the same in light and dark.
+   --tb (the tool's colour) and --tb-mut (its secondary text) are set on the header by bar(); a light bar (the Concept
+   Book's yellow) also sets --tb-on (its dark ink), --tb-line, --tb-soft and --tb-chip. */
+.brainbar{--tb-on:#fff;--tb-soft:rgba(255,255,255,.16);--tb-line:rgba(255,255,255,.28);--tb-chip:rgba(0,0,0,.22);--tb-chip-hover:rgba(0,0,0,.34);--tb-z:20;
+  position:sticky;top:0;z-index:var(--tb-z);box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;
+  background:var(--tb);color:var(--tb-on);border-bottom:1px solid rgba(0,0,0,.25);min-width:0;white-space:nowrap;
+  --tb-font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font:400 13px/1.2 var(--tb-font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.brainbar.brainbar-static{position:relative}
+.brainbar *{box-sizing:border-box;font-family:var(--tb-font);letter-spacing:normal;text-transform:none;text-shadow:none}
+/* the bar keeps its own colours on any page (a themed concept page styles b, em, a and span) */
+.brainbar .brainbar-name,.brainbar .brainbar-ctx b,.brainbar .brainbar-ctx em{color:var(--tb-on)}
+.brainbar-tile{flex:none;width:24px;height:24px;border-radius:6px;background:var(--tb-on);display:grid;place-items:center}
+/* 2026-11-27 (owner): the tool's name steps down, the page title is the largest text and sits on the bar, not in a box */
+.brainbar-name{flex:none;font-weight:600;font-size:14px}
+.brainbar-div{flex:none;width:1px;height:22px;background:var(--tb-line)}
+.brainbar-ctx{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:10px;color:var(--tb-on);text-decoration:none}
+.brainbar-ctx b{font-weight:700;font-size:17px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brainbar-ctx em{flex:none;font:600 11px/1 var(--tb-font);font-style:normal;padding:4px 8px;border-radius:999px;background:var(--tb-soft)}
+.brainbar-chips{display:flex;gap:6px;flex:none}
+.brainbar .brainbar-mono{font:12px/1 Consolas,"Cascadia Mono",ui-monospace,monospace;padding:5px 8px;border-radius:6px;background:var(--tb-chip);color:var(--tb-mut)}
+.brainbar-sp{flex:1 1 0;min-width:0}
+.brainbar-links{display:flex;gap:16px;min-width:0;overflow-x:auto;scrollbar-width:none;color:var(--tb-mut);font-size:13px}
+.brainbar-links a{color:inherit;text-decoration:none;padding:4px 0;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.brainbar-links a.on,.brainbar-links a[aria-current]{color:var(--tb-on);box-shadow:inset 0 -2px 0 var(--tb-on)}
+.brainbar-tools{display:flex;align-items:center;gap:4px;flex:none}
+.brainbar-btn{flex:none;display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;
+  color:var(--tb-on);font:600 12.5px/1 var(--tb-font);cursor:pointer}
+.brainbar-btn.brainbar-txt{padding:0 10px}
+.brainbar-btn[aria-pressed="true"]:not(.brainbar-theme),.brainbar-btn.on{background:var(--tb-on);color:var(--tb)}
+.brainbar-btn:disabled,.brainbar-btn[aria-disabled="true"]{opacity:.45;cursor:default}
+.brainbar-btn:active:not(:disabled){transform:translateY(1px)}
+.brainbar-seg{flex:none;display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--tb-chip)}
+.brainbar-seg .brainbar-btn{height:30px;min-width:30px;border-radius:6px}
+.brainbar-status{flex:none;display:flex;align-items:center;gap:6px;color:var(--tb-mut);font-size:12.5px}
+.brainbar-status i{width:7px;height:7px;border-radius:50%;background:var(--tb-on)}
+.brainbar-status.warn i{background:#FFD27A}
+.brainbar-theme .brainbar-i:last-child{display:none}
+[data-theme="dark"] .brainbar-theme .brainbar-i:first-child{display:none}
+[data-theme="dark"] .brainbar-theme .brainbar-i:last-child{display:block}
+/* the language switch: a segmented control */
+.brainbar .ds-lang,.brainbar .brainbar-lang{flex:none;display:inline-flex;margin:0;padding:2px;border:0;border-radius:8px;background:var(--tb-chip)}
+.brainbar .brainbar-lang button{font:600 12px/1 var(--tb-font);padding:8px 10px;border:0;border-radius:6px;background:none;color:var(--tb-mut);cursor:pointer}
+.brainbar .brainbar-lang button[aria-pressed="true"]{background:var(--tb-on);color:var(--tb)}
+.brainbar .ds-lang a,.brainbar .brainbar-lang a{font:600 12px/1 var(--tb-font);padding:8px 10px;border-radius:6px;color:var(--tb-mut);text-decoration:none}
+.brainbar .ds-lang a[aria-current="page"],.brainbar .brainbar-lang a[aria-current="page"]{background:var(--tb-on);color:var(--tb)}
+.brainbar-menu{display:none}
+.brainbar :is(a,button):focus-visible{outline:2px solid var(--tb-on);outline-offset:2px}
+@media (hover:hover){
+  .brainbar-btn:hover:not(:disabled){background:var(--tb-chip-hover)}
+  .brainbar-btn.on:hover,.brainbar-btn[aria-pressed="true"]:not(.brainbar-theme):hover{background:var(--tb-on)}
+  .brainbar-links a:hover,.brainbar .ds-lang a:hover,.brainbar .brainbar-lang a:hover{color:var(--tb-on)}
+}
+.brainbar .ds-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;overflow:hidden}
+.brainbar .ds-progress i{display:block;height:100%;background:var(--tb-on);opacity:.8;transform-origin:0 50%;transform:scaleX(var(--read,0))}
+@media (max-width:900px){.brainbar-chips{display:none}}
+@media (max-width:720px){
+  .brainbar{flex-wrap:wrap;gap:10px;padding:0 12px}
+  .brainbar-name,.brainbar-div,.brainbar-status{display:none}
+  .brainbar-ctx{flex:1 1 0}
+  .brainbar-ctx em{display:none}
+  .brainbar-sp{display:none}
+  .brainbar-links{display:none}
+  .brainbar-menu{display:inline-grid}
+  .brainbar.open .brainbar-links{display:flex;flex-direction:column;gap:2px;width:100%;order:9;padding:4px 0 10px}
+  .brainbar.open .brainbar-links a{overflow:hidden;text-overflow:ellipsis;padding:8px 0;box-shadow:none}
+}
+@media print{.brainbar{display:none}}
+
+body{padding-top:52px!important;box-sizing:border-box}.brainbar.brainbar-fixed{position:fixed;left:0;right:0;top:0;z-index:2147483000}#app{height:calc(100vh - 52px)}</style><!--/brainbar:head--></head>
+<body><!--brainbar:body--><header class="brainbar brainbar-static brainbar-fixed" style="--tb:#547617;--tb-mut:#eef1e8" data-tool="editor"><span class="brainbar-tile"><svg class="brainbar-i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#547617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="M14 21l.8-3.2 4.6-4.6 2.4 2.4-4.6 4.6z"/></svg></span><span class="brainbar-name">Level editor</span><i class="brainbar-div"></i><span class="brainbar-ctx"><b>Valley Smash</b><em>HM Games</em></span><span class="brainbar-sp"></span></header><!--/brainbar:body-->
 <!--CHANGELOG:BEGIN--><script type="application/json" id="changelogData">[{"v":"v1.7.2","date":"2026-11-04","sections":[{"title":"Thay đổi","items":["Kéo nhóm khối trong 3D trên bàn xoay giờ bám lưới của bàn, hết số lẻ như 0.866"]}]},{"v":"v1.7.1","date":"2026-11-04","sections":[{"title":"Thay đổi","items":["Tự sửa khối kẹt: đẩy nhẹ khối nghiêng ra khỏi nhau, khối KHÔNG RÕ không còn tính là đâm nhau"]}]},{"v":"v1.7.0","date":"2026-11-04","sections":[{"title":"Tính năng","items":["Thêm nút Tự sửa khối kẹt: làm tròn vị trí và góc xoay, tách khối đâm nhau, chọn sẵn khối còn kẹt để sửa tay"]},{"title":"Thay đổi","items":["Sửa lỗi dán sang tab khác: giờ luôn dán bản chép mới nhất, kể cả khi tab đó đã chép trước đó"]}]},{"v":"v1.6.1","date":"2026-11-04","sections":[{"title":"Thay đổi","items":["Changelog hiện bằng tiếng Việt"]}]},{"v":"v1.6.0","date":"2026-11-04","sections":[{"title":"Tính năng","items":["Thêm changelog và số phiên bản, hiện ở hộp chào"]},{"title":"Thay đổi","items":["Ctrl/Cmd+A chọn tất cả khối; bấm vào bàn vẽ thì thoát khỏi ô đang gõ"]}]},{"v":"v1.5.1","date":"2026-11-04","sections":[{"title":"Thay đổi","items":["Nhóm Creative/Experiment có đủ mọi khối trong bảng","Rút nhóm Creative/Experiment còn 12 khối"]}]},{"v":"v1.5.0","date":"2026-11-03","sections":[{"title":"Tính năng","items":["Nhóm Creative với Shark Box (id 260)"]}]},{"v":"v1.4.0","date":"2026-10-28","sections":[{"title":"Tính năng","items":["TNT (id 130) trong nhóm mới \"Khối đặc biệt (Special Block)\"","Khối màu 250-259 có hình render thật; TNT quay mặt về phía pháo"]}]},{"v":"v1.3.0","date":"2026-10-22","sections":[{"title":"Tính năng","items":["Thêm level Royal Smash thành game thứ hai"]},{"title":"Thay đổi","items":["Trình duyệt nhớ gói hình Royal Smash đã chọn","Bỏ chế độ Royal Smash (hoàn tác 910c0cb và 08677e8)"]}]},{"v":"v1.2.0","date":"2026-10-19","sections":[{"title":"Tính năng","items":["Hộp chào để mở lại thư mục lần trước, giống Pool Sort editor"]},{"title":"Thay đổi","items":["Bỏ Ocean Block Shoot, chỉ còn bộ khối Valley Smash"]}]},{"v":"v1.1.0","date":"2026-10-09","sections":[{"title":"Tính năng","items":["Mở lại thư mục lần trước bằng một cú bấm, giống Pool Sort editor"]}]},{"v":"v1.0.0","date":"2026-09-28","sections":[{"title":"Cập nhật lớn","items":["Level editor chuyển từ brain sang đây (trang, quy trình xuất hình, README)"]}]}]</script><!--CHANGELOG:END-->
 <!--ART:BEGIN-->
 <script>
@@ -7447,5 +7515,36 @@ function reclampPanels(){
 })();
 
 </script>
-</body>
+<!--brainbar:js--><script>/* The tool bar's script: the theme button and the phone menu. A page with its own runtime (report-ds) may handle the
+   theme itself; this script then only keeps the button's state. No closing script tag anywhere in this file. */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var bar = document.querySelector('.brainbar');
+  if (!bar) return;
+  var btn = bar.querySelector('[data-theme-toggle]');
+  function sync() {
+    if (!btn) return;
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.setAttribute('aria-label', dark ? 'Light theme' : 'Dark theme');
+    btn.title = dark ? 'Light theme' : 'Dark theme';
+  }
+  if (btn && !btn.hasAttribute('data-theme-own')) {
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      if (window.ds && window.ds.setTheme) window.ds.setTheme(next, true);
+      else if (window.tbSetTheme) window.tbSetTheme(next);
+      else root.setAttribute('data-theme', next);
+    });
+  }
+  if ('MutationObserver' in window) new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  sync();
+  var menu = bar.querySelector('.brainbar-menu');
+  if (menu) {
+    menu.addEventListener('click', function () { var open = bar.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); });
+    bar.querySelectorAll('.brainbar-links a').forEach(function (a) { a.addEventListener('click', function () { bar.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); }); });
+  }
+})();
+</script><!--/brainbar:js--></body>
 </html>

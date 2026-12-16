@@ -34,7 +34,8 @@ test('render links live tools only and escapes text', () => {
   assert.ok(!html.includes('href="tools/t-two/'));
   assert.ok(html.includes('Two &lt;b&gt;'));
   assert.ok(html.includes('<h2 id="game">Game</h2>'));
-  assert.ok(html.includes('data-theme-set="dark"'));
+  assert.ok(html.includes('data-theme-toggle'));
+  assert.ok(html.includes('data-tool="editor"'));
 });
 
 test('build writes index.html from the repo catalogue', () => {
