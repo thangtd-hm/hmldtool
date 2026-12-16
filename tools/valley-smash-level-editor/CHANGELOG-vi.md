@@ -3,6 +3,12 @@
 Bản tiếng Việt của `CHANGELOG.md`. Hộp chào của `index.html` hiện nội dung file này. Quy tắc đánh số phiên bản nằm ở đầu
 `CHANGELOG.md`.
 
+## v1.7.3 · 2026-12-16
+
+### Thay đổi
+
+- Tool hub and editors: the shared tool bar (Editor), theme toggle (views design system, 2026-11-27) `4236f0e`
+
 ## v1.7.2 · 2026-11-04
 
 ### Thay đổi

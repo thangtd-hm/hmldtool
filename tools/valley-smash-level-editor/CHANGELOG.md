@@ -16,6 +16,12 @@ on this tool:
 
 Versions up to v1.5.1 were backfilled on 2026-11-04 from the commits, one per day. Earlier history is in the brain's git.
 
+## v1.7.3 · 2026-12-16
+
+### Fixes
+
+- Tool hub and editors: the shared tool bar (Editor), theme toggle (views design system, 2026-11-27) `4236f0e`
+
 ## v1.7.2 · 2026-11-04
 
 ### Fixes
