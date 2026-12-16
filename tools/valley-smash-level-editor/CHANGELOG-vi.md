@@ -7,7 +7,7 @@ Bản tiếng Việt của `CHANGELOG.md`. Hộp chào của `index.html` hiện
 
 ### Thay đổi
 
-- Tool hub and editors: the shared tool bar (Editor), theme toggle (views design system, 2026-11-27) `4236f0e`
+- Thanh công cụ chung ở đầu trang, như các công cụ khác, kèm nút đổi giao diện sáng/tối `4236f0e`
 
 ## v1.7.2 · 2026-11-04
 
