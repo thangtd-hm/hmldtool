@@ -24,6 +24,21 @@
           "source": "block-shot-2 exporter → art/ → inline_art.py (pipeline in the tool folder)"
         },
         {
+          "id": "valley-smash-2-level-editor",
+          "status": "live",
+          "kind": {
+            "en": "Valley Smash 2 level editor",
+            "vi": "Công cụ sửa level Valley Smash 2"
+          },
+          "summary": {
+            "en": "Build castles from blocks, props and monsters, then play the level to test it.",
+            "vi": "Dựng lâu đài từ khối, đồ trang trí và quái, rồi chơi thử ngay."
+          },
+          "shot": "shots/valley-smash-2-level-editor.webp",
+          "since": "2026-12-25",
+          "source": "01-projects/hm-leveldesign-tool/docs/ui/vs2-editor-from-vs1/make.mjs (see the tool folder's README)"
+        },
+        {
           "id": "valley-smash-level-dashboard",
           "status": "planned",
           "kind": { "en": "Level dashboard" },
