@@ -1,52 +1,75 @@
 {
-  "title": "HM Level Design Tools",
-  "lede": "Browser tools for designing, checking and reading levels of HM Games projects. Open a tool from its card; each one runs on its own, nothing to install.",
-  "games": {
-    "Pool Sort": {
-      "icon": "icons/pool-sort.webp",
-      "source": "fish-sort-puzzle Player Settings app icon (Assets/_BaseCode/Image/_FSP/Artboard_1.png)"
-    },
-    "Valley Smash": {
+  "title": "HM Level Design Hub",
+  "projects": [
+    {
+      "slug": "valley-smash",
+      "name": "Valley Smash",
       "icon": "icons/valley-smash.webp",
-      "source": "block-shot-2 Player Settings app icon (Assets/_BaseCode/Image/_OBS2/Icon/Group_71.png)"
-    }
-  },
-  "tools": [
-    {
-      "id": "valley-smash-level-editor",
-      "name": "Valley Smash level editor",
-      "game": "Valley Smash",
-      "status": "live",
-      "summary": "Edit shooter levels on a board with the game's real art in 2D and 3D views, load a level folder, save back in place.",
-      "since": "2026-09-09",
-      "source": "block-shot-2 exporter → art/ → inline_art.py (pipeline in the tool folder)"
+      "iconSource": "block-shot-2 Player Settings app icon (Assets/_BaseCode/Image/_OBS2/Icon/Group_71.png)",
+      "about": {
+        "en": "A shooter puzzle: knock every block off the table before the shots run out.",
+        "vi": "Game bắn giải đố: bắn pháo, hất hết khối khỏi bàn trước khi hết đạn."
+      },
+      "tools": [
+        {
+          "id": "valley-smash-level-editor",
+          "status": "live",
+          "kind": { "en": "Level editor", "vi": "Công cụ sửa level" },
+          "summary": {
+            "en": "Stack blocks on the tables, in 2D or 3D, with the art from the game.",
+            "vi": "Xếp khối lên bàn trong 2D hoặc 3D, bằng hình thật của game."
+          },
+          "shot": "shots/valley-smash-level-editor.webp",
+          "since": "2026-09-09",
+          "source": "block-shot-2 exporter → art/ → inline_art.py (pipeline in the tool folder)"
+        },
+        {
+          "id": "valley-smash-level-dashboard",
+          "status": "planned",
+          "kind": { "en": "Level dashboard" },
+          "summary": { "en": "Win rate, churn and ammo surplus for each level, with the walls flagged." },
+          "since": "2026-09-21",
+          "source": "01-projects/valley-smash/BANGIAO-Data-OBS-ValleySmash/tools/dashboard-v2-template.html"
+        }
+      ]
     },
     {
-      "id": "pool-sort-level-editor",
-      "name": "Pool Sort level editor",
-      "game": "Pool Sort",
-      "status": "live",
-      "summary": "Edit Pool Sort levels as floats drawn with the game’s art: items on every slot, every mechanic, level settings, save in place. Playtest with the game’s own rules, spawn and pool physics.",
-      "since": "2026-10-01",
-      "source": "fish-sort-puzzle prefabs and sprites → bake_art.py (in the tool folder)"
+      "slug": "pool-sort",
+      "name": "Pool Sort",
+      "icon": "icons/pool-sort.webp",
+      "iconSource": "fish-sort-puzzle Player Settings app icon (Assets/_BaseCode/Image/_FSP/Artboard_1.png)",
+      "about": {
+        "en": "A sorting puzzle: tap toys off the floats and fill each box with three of a kind.",
+        "vi": "Game xếp loại: chạm lấy đồ chơi trên phao, gom đủ ba món giống nhau vào mỗi hộp."
+      },
+      "tools": [
+        {
+          "id": "pool-sort-level-editor",
+          "status": "live",
+          "kind": { "en": "Level editor", "vi": "Công cụ sửa level" },
+          "summary": {
+            "en": "Put toys on the floats, set the blockers, then play the level to test it.",
+            "vi": "Đặt đồ chơi lên phao, chỉnh blocker, rồi chơi thử ngay."
+          },
+          "shot": "shots/pool-sort-level-editor.webp",
+          "since": "2026-10-01",
+          "source": "fish-sort-puzzle prefabs and sprites → bake_art.py (in the tool folder)"
+        }
+      ]
     },
     {
-      "id": "fish-sort-blocker-report",
-      "name": "Fish Sort blocker report",
-      "game": "Fish Sort",
-      "status": "planned",
-      "summary": "Where each blocker mechanic appears across levels 1 to N, as charts and a level table, from the level data.",
-      "since": "2026-09-21",
-      "source": "01-projects/fish-sort/tools/blocker-report.template.html"
-    },
-    {
-      "id": "valley-smash-level-dashboard",
-      "name": "Valley Smash level dashboard",
-      "game": "Valley Smash",
-      "status": "planned",
-      "summary": "Per-level win rate, churn and ammo surplus from BigQuery exports, with walls flagged.",
-      "since": "2026-09-21",
-      "source": "01-projects/valley-smash/BANGIAO-Data-OBS-ValleySmash/tools/dashboard-v2-template.html"
+      "slug": "fish-sort",
+      "name": "Fish Sort",
+      "tools": [
+        {
+          "id": "fish-sort-blocker-report",
+          "status": "planned",
+          "kind": { "en": "Blocker report" },
+          "summary": { "en": "Where each blocker appears across the levels, as charts and a table." },
+          "since": "2026-09-21",
+          "source": "01-projects/fish-sort/tools/blocker-report.template.html"
+        }
+      ]
     }
   ]
 }
